@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Preference Survey</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', Calibri, Arial, sans-serif;
+    background: #f8f0f0;
+    color: #1a1a2e;
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #7a1a1a 0%, #c0392b 100%);
+    color: white;
+    padding: 24px 28px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    position: relative;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .gear-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .gear-btn:hover {
+    background: rgba(255,255,255,0.25);
+    transform: rotate(30deg);
+  }
+
+  .logo-area {
+    flex-shrink: 0;
+    width: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-area img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .header-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+    line-height: 1.2;
+  }
+
+  .header p.subtitle {
+    font-size: 17px;
+    opacity: 0.92;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .header .how-it-works {
+    margin-top: 12px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .header .how-it-works ol {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .header .how-it-works li {
+    margin-bottom: 2px;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 24px 16px 40px;
+    transition: margin-right 0.3s;
+  }
+
+  body.admin-open .container {
+    margin-right: 380px;
+  }
+
+  .selection-counter {
+    background: white;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    border-left: 4px solid #c0392b;
+  }
+
+  .counter-text { font-size: 14px; color: #555; }
+  .counter-text strong { color: #c0392b; font-size: 18px; }
+
+  .counter-badge {
+    background: #fde8e8;
+    color: #c0392b;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  .counter-badge.at-max { background: #fff3e0; color: #e65100; }
+
+  /* ── Category Tabs ── */
+  .cat-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 0;
+  }
+
+  .cat-tab {
+    flex: 1;
+    padding: 14px 16px;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    background: #e8e0e0;
+    color: #888;
+    transition: all 0.2s;
+    border-radius: 10px 10px 0 0;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .cat-tab:hover { background: #f0e6e6; color: #666; }
+
+  .cat-tab.active {
+    background: linear-gradient(135deg, #7a1a1a, #c0392b);
+    color: white;
+  }
+
+  .cat-tab .tab-count {
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(255,255,255,0.2);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .cat-tab.active .tab-count {
+    background: rgba(255,255,255,0.25);
+  }
+
+  .cat-tab-panel { display: none; }
+  .cat-tab-panel.active { display: block; }
+
+  .category-section { margin-bottom: 0; }
+
+  /* ── Group Pills ── */
+  .group-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 16px;
+    background: white;
+    border-left: 1px solid #e0e0e0;
+    border-right: 1px solid #e0e0e0;
+    border-bottom: 1px solid #eee;
+  }
+
+  .group-pill {
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    border: 2px solid #e0e0e0;
+    border-radius: 20px;
+    background: #fafafa;
+    color: #555;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .group-pill:hover {
+    border-color: #c0392b;
+    color: #c0392b;
+    background: #fdf5f5;
+  }
+
+  .group-pill.active {
+    background: #c0392b;
+    color: white;
+    border-color: #c0392b;
+  }
+
+  .group-pill .pill-count {
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(0,0,0,0.08);
+    padding: 1px 7px;
+    border-radius: 10px;
+  }
+
+  .group-pill.active .pill-count {
+    background: rgba(255,255,255,0.25);
+  }
+
+  .group-pill .pill-icon {
+    font-size: 16px;
+  }
+
+  .group-product-panel { display: none; }
+  .group-product-panel.active { display: block; }
+
+  /* ── Product Cards (grid) ── */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    padding: 14px;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .product-card {
+    border: 2px solid #eee;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+
+  .product-card:hover { border-color: #ddd; background: #fdf5f5; }
+  .product-card.selected { border-color: #c0392b; background: #fde8e8; }
+  .product-card.disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .product-card input[type="checkbox"] {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    accent-color: #c0392b;
+    cursor: pointer;
+  }
+
+  .product-card.disabled input[type="checkbox"] { cursor: not-allowed; }
+
+  .product-img {
+    width: 128px;
+    height: 128px;
+    border-radius: 6px;
+    background: #f5f0f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    color: #ccc;
+    overflow: hidden;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .product-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .product-name {
+    font-size: 12px;
+    line-height: 1.3;
+    font-weight: 500;
+    color: #333;
+    word-break: break-word;
+  }
+
+  .submit-area { text-align: center; margin-top: 28px; }
+
+  .submit-btn {
+    background: linear-gradient(135deg, #7a1a1a, #c0392b);
+    color: white;
+    border: none;
+    padding: 16px 48px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    box-shadow: 0 3px 10px rgba(192,57,43,0.3);
+  }
+
+  .submit-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 16px rgba(192,57,43,0.4);
+  }
+
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .submit-hint { font-size: 13px; color: #888; margin-top: 10px; }
+
+  .thank-you { display: none; text-align: center; padding: 60px 20px; }
+
+  .thank-you .checkmark {
+    width: 80px;
+    height: 80px;
+    background: #4caf50;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 40px;
+    color: white;
+  }
+
+  .thank-you h2 { font-size: 28px; color: #7a1a1a; margin-bottom: 12px; }
+
+  .thank-you p {
+    font-size: 16px;
+    color: #666;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .refresh-note {
+    font-size: 12px;
+    color: #aaa;
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  /* ── Admin Sidebar ── */
+  .admin-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 99;
+  }
+
+  .admin-overlay.open { display: block; }
+
+  .admin-panel {
+    position: fixed;
+    top: 0;
+    right: -380px;
+    width: 370px;
+    height: 100vh;
+    background: #fff;
+    box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+    z-index: 100;
+    transition: right 0.3s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin-panel.open { right: 0; }
+
+  .admin-header {
+    background: linear-gradient(135deg, #333, #555);
+    color: white;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .admin-header h2 { font-size: 17px; font-weight: 700; }
+
+  .admin-close {
+    background: rgba(255,255,255,0.15);
+    border: none;
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .admin-close:hover { background: rgba(255,255,255,0.25); }
+
+  .admin-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 30px;
+  }
+
+  .admin-section {
+    margin-bottom: 22px;
+  }
+
+  .admin-section h3 {
+    font-size: 13px;
+    font-weight: 700;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #eee;
+  }
+
+  .admin-field {
+    margin-bottom: 14px;
+  }
+
+  .admin-field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 4px;
+  }
+
+  .admin-field input[type="text"],
+  .admin-field input[type="number"],
+  .admin-field select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background: #fafafa;
+  }
+
+  .admin-field input:focus,
+  .admin-field select:focus {
+    outline: none;
+    border-color: #c0392b;
+    box-shadow: 0 0 0 2px rgba(192,57,43,0.12);
+  }
+
+  .admin-field .field-hint {
+    font-size: 11px;
+    color: #999;
+    margin-top: 3px;
+  }
+
+  .admin-groups-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 16px;
+  }
+
+  .admin-groups-grid label {
+    font-size: 13px;
+    font-weight: 400;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    padding: 3px 0;
+  }
+
+  .admin-groups-grid input[type="checkbox"] {
+    accent-color: #c0392b;
+  }
+
+  .admin-apply-bar {
+    flex-shrink: 0;
+    padding: 14px 20px;
+    background: #f5f5f5;
+    border-top: 1px solid #e0e0e0;
+    text-align: center;
+  }
+
+  .admin-apply-btn {
+    background: linear-gradient(135deg, #7a1a1a, #c0392b);
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    width: 100%;
+    transition: opacity 0.2s;
+  }
+
+  .admin-apply-btn:hover { opacity: 0.9; }
+
+  .admin-flash {
+    display: none;
+    background: #d4edda;
+    color: #256034;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* ── Password Modal ── */
+  .pw-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pw-modal.open { display: flex; }
+
+  .pw-box {
+    background: white;
+    border-radius: 12px;
+    padding: 32px;
+    width: 340px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  }
+
+  .pw-box h3 {
+    font-size: 18px;
+    color: #333;
+    margin-bottom: 6px;
+  }
+
+  .pw-box p {
+    font-size: 13px;
+    color: #888;
+    margin-bottom: 16px;
+  }
+
+  .pw-box input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 15px;
+    font-family: inherit;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .pw-box input:focus {
+    outline: none;
+    border-color: #c0392b;
+  }
+
+  .pw-box .pw-error {
+    color: #c0392b;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+    margin-bottom: 10px;
+  }
+
+  .pw-box button {
+    background: linear-gradient(135deg, #7a1a1a, #c0392b);
+    color: white;
+    border: none;
+    padding: 10px 32px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-right: 8px;
+  }
+
+  .pw-box .pw-cancel {
+    background: #eee;
+    color: #666;
+  }
+
+  @media (max-width: 800px) {
+    body.admin-open .container { margin-right: 0; }
+    .admin-panel { width: 100%; right: -100%; }
+  }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px 16px; }
+    .header-inner { flex-direction: column; text-align: center; gap: 14px; }
+    .logo-area { width: 120px; margin: 0 auto; }
+    .header h1 { font-size: 20px; }
+    .header p.subtitle { font-size: 14px; }
+    .header .how-it-works { font-size: 13px; padding: 8px 10px; }
+    .header .how-it-works ol { padding-left: 16px; }
+
+    .container { padding: 12px 8px 32px; }
+
+    .cat-tabs { gap: 0; }
+    .cat-tab { font-size: 14px; padding: 12px 8px; }
+    .cat-tab .tab-count { font-size: 10px; padding: 2px 6px; }
+
+    .group-pills { gap: 6px; padding: 10px 10px; }
+    .group-pill { font-size: 12px; padding: 6px 10px; }
+    .group-pill .pill-icon { font-size: 14px; }
+    .group-pill .pill-count { font-size: 10px; padding: 1px 5px; }
+
+    .product-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 10px; }
+    .product-card { padding: 8px; }
+    .product-img { width: 96px; height: 96px; font-size: 32px; }
+    .product-name { font-size: 11px; }
+    .product-card input[type="checkbox"] { width: 16px; height: 16px; top: 4px; right: 4px; }
+
+    .selection-counter { padding: 10px 14px; margin-bottom: 12px; }
+    .counter-text { font-size: 13px; }
+    .counter-text strong { font-size: 16px; }
+    .counter-badge { font-size: 12px; padding: 4px 10px; }
+
+    .submit-btn { padding: 14px 32px; font-size: 16px; }
+  }
+
+  @media (max-width: 380px) {
+    .product-grid { grid-template-columns: repeat(2, 1fr); }
+    .group-pills { justify-content: center; }
+    .cat-tab { font-size: 13px; padding: 10px 6px; }
+  }
+
+  .img-lightbox { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.75); z-index:10000; align-items:center; justify-content:center; cursor:pointer; }
+  .img-lightbox.open { display:flex; }
+  .img-lightbox-inner { background:white; border-radius:12px; padding:12px; max-width:90vw; max-height:90vh; text-align:center; position:relative; box-shadow:0 8px 40px rgba(0,0,0,0.4); }
+  .img-lightbox-inner img { max-width:80vw; max-height:70vh; object-fit:contain; border-radius:8px; }
+  .img-lightbox-name { margin-top:8px; font-size:14px; font-weight:600; color:#333; }
+  .img-lightbox-close { position:absolute; top:-10px; right:-10px; width:30px; height:30px; background:#c0392b; color:white; border:none; border-radius:50%; font-size:18px; font-weight:700; cursor:pointer; line-height:30px; text-align:center; }
+
+  .img-review-list { display:flex; flex-direction:column; gap:4px; }
+  .img-review-item { display:flex; align-items:center; gap:8px; padding:6px 8px; border:1px solid #eee; border-radius:6px; font-size:11px; background:#fafafa; }
+  .img-review-item.flagged { border-color:#c0392b; background:#fff5f5; }
+  .img-review-item.no-img { border-color:#ffc107; background:#fffbf0; }
+  .img-review-thumb { width:36px; height:36px; border-radius:4px; background:#f0f0f0; display:flex; align-items:center; justify-content:center; flex-shrink:0; overflow:hidden; cursor:pointer; }
+  .img-review-thumb img { width:100%; height:100%; object-fit:contain; }
+  .img-review-name { flex:1; font-weight:500; }
+  .img-review-status { font-size:10px; padding:2px 6px; border-radius:8px; font-weight:600; }
+  .img-review-status.ok { background:#d4edda; color:#155724; }
+  .img-review-status.missing { background:#fff3cd; color:#856404; }
+  .img-review-status.flag { background:#f8d7da; color:#842029; }
+
+  /* ── Submit Button Loading Spinner ── */
+  .submit-btn .btn-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .submit-error {
+    color: #c0392b;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 10px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- Password Modal -->
+<div class="pw-modal" id="pwModal">
+  <div class="pw-box">
+    <h3>Admin Access</h3>
+    <p>Enter the admin password to continue</p>
+    <input type="password" id="pwInput" placeholder="Password" autocomplete="off">
+    <div class="pw-error" id="pwError">Incorrect password. Try again.</div>
+    <div>
+      <button onclick="checkPassword()">Enter</button>
+      <button class="pw-cancel" onclick="closePwModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Sidebar -->
+<div class="admin-overlay" id="adminOverlay" onclick="closeAdmin()"></div>
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-header">
+    <h2>Poll Settings</h2>
+    <button class="admin-close" onclick="closeAdmin()">&times;</button>
+  </div>
+  <div class="admin-body">
+
+    <div class="admin-section">
+      <h3>Appearance</h3>
+      <div class="admin-field">
+        <label>Poll Title</label>
+        <input type="text" id="adm_title" value="Help Us Stock Your Vending Machine!">
+      </div>
+      <div class="admin-field">
+        <label>Instructions Text</label>
+        <input type="text" id="adm_instructions" value="We want to fill the vending machine with the snacks and drinks YOU actually want. Browse the products below and check the ones you'd like to see stocked.">
+      </div>
+      <div class="admin-field">
+        <label>Logo Image URL</label>
+        <input type="text" id="adm_logo" placeholder="Paste an image URL or leave blank">
+        <div class="field-hint">Or provide a file later</div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>Product Display</h3>
+      <div class="admin-field">
+        <label>Products Shown Per Employee</label>
+        <input type="number" id="adm_showCount" value="216" min="1" max="216">
+      </div>
+      <div class="admin-field">
+        <label>Selection Method</label>
+        <select id="adm_selMethod">
+          <option value="Random">Random</option>
+          <option value="By Category">By Category</option>
+          <option value="By Group">By Product Group</option>
+          <option value="All Products" selected>All Products</option>
+        </select>
+      </div>
+      <div class="admin-field">
+        <label>Show Category Headers</label>
+        <select id="adm_showCat">
+          <option value="Yes" selected>Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="admin-field">
+        <label>Show Product Group Headers</label>
+        <select id="adm_showGroup">
+          <option value="Yes" selected>Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+      <div class="admin-field">
+        <label>Show Product Images</label>
+        <select id="adm_showImages">
+          <option value="Yes" selected>Yes</option>
+          <option value="No">No</option>
+        </select>
+        <div class="field-hint">Toggle product images on/off</div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>Category &amp; Group Filters</h3>
+      <div class="field-hint" style="margin-bottom:8px;">Check a box to exclude it from the poll. Unchecked = shown.</div>
+      <div class="admin-field">
+        <label style="margin-bottom:6px;">Categories</label>
+        <div class="admin-groups-grid">
+          <label><input type="checkbox" data-filter="cat" value="Beverage"> Beverage</label>
+          <label><input type="checkbox" data-filter="cat" value="Snacks"> Snacks</label>
+        </div>
+      </div>
+      <div class="admin-field">
+        <label style="margin-bottom:6px;">Product Groups</label>
+        <div class="admin-groups-grid" id="admGroupChecks">
+          <label><input type="checkbox" data-filter="grp" value="Coffee"> Coffee</label>
+          <label><input type="checkbox" data-filter="grp" value="Energy Drink"> Energy Drink</label>
+          <label><input type="checkbox" data-filter="grp" value="Healthy Energy"> Healthy Energy</label>
+          <label><input type="checkbox" data-filter="grp" value="Iced Tea"> Iced Tea</label>
+          <label><input type="checkbox" data-filter="grp" value="Juice"> Juice</label>
+          <label><input type="checkbox" data-filter="grp" value="Protein Shake"> Protein Shake</label>
+          <label><input type="checkbox" data-filter="grp" value="Soda"> Soda</label>
+          <label><input type="checkbox" data-filter="grp" value="Sports Drink"> Sports Drink</label>
+          <label><input type="checkbox" data-filter="grp" value="Water"> Water</label>
+          <label><input type="checkbox" data-filter="grp" value="Candy"> Candy</label>
+          <label><input type="checkbox" data-filter="grp" value="Chips"> Chips</label>
+          <label><input type="checkbox" data-filter="grp" value="Cookies"> Cookies</label>
+          <label><input type="checkbox" data-filter="grp" value="Jerky"> Jerky</label>
+          <label><input type="checkbox" data-filter="grp" value="Meals"> Meals</label>
+          <label><input type="checkbox" data-filter="grp" value="Nuts"> Nuts</label>
+          <label><input type="checkbox" data-filter="grp" value="Pastry"> Pastry</label>
+          <label><input type="checkbox" data-filter="grp" value="Protein Bars"> Protein Bars</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>Selection Rules</h3>
+      <div class="admin-field">
+        <label>Minimum Selections</label>
+        <input type="number" id="adm_minSel" value="1" min="1" max="216">
+      </div>
+      <div class="admin-field">
+        <label>Maximum Selections</label>
+        <input type="number" id="adm_maxSel" value="50" min="1" max="216">
+      </div>
+      <div class="admin-field">
+        <label>Allow "Other" Write-In</label>
+        <select id="adm_allowOther">
+          <option value="No">No</option>
+          <option value="Yes" selected>Yes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>Poll Access</h3>
+      <div class="admin-field">
+        <label>One Response Per Employee</label>
+        <select id="adm_oneResponse">
+          <option value="No" selected>No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </div>
+      <div class="admin-field">
+        <label>Poll Expiration Date</label>
+        <input type="text" id="adm_expiry" placeholder="None (no expiration)">
+      </div>
+      <div class="admin-field">
+        <label>Require Access Code</label>
+        <select id="adm_requireCode">
+          <option value="No" selected>No</option>
+          <option value="Yes">Yes</option>
+        </select>
+      </div>
+      <div class="admin-field" id="adm_codeField" style="display:none;">
+        <label>Access Code</label>
+        <input type="text" id="adm_accessCode" placeholder="e.g. SNACK2026">
+      </div>
+      <div class="admin-field">
+        <label>Submission Endpoint URL</label>
+        <input type="text" id="adm_endpoint" placeholder="Paste Google Apps Script URL">
+        <div class="field-hint">Required for collecting responses. See setup guide.</div>
+      </div>
+    </div>
+
+    <div class="admin-section">
+      <h3>Product Image Review</h3>
+      <div class="field-hint" style="margin-bottom:8px;">Review and verify product images. Click an image to mark it for replacement.</div>
+      <div class="admin-field">
+        <label>Filter</label>
+        <select id="adm_imgFilter" onchange="filterImageReview()">
+          <option value="all">All Products</option>
+          <option value="has_img">With Images</option>
+          <option value="no_img">Missing Images</option>
+          <option value="flagged">Flagged for Review</option>
+        </select>
+      </div>
+      <div id="imgReviewList" class="img-review-list" style="max-height:400px;overflow-y:auto;"></div>
+      <div style="margin-top:8px;text-align:center;">
+        <button onclick="populateImageReview()" style="background:#c0392b;color:white;border:none;padding:8px 16px;font-size:12px;font-weight:700;border-radius:6px;cursor:pointer;font-family:inherit;">Load Image Review</button>
+      </div>
+    </div>
+
+    <div class="admin-section" id="admPasswordSection">
+      <h3>Your Password</h3>
+      <div class="admin-field">
+        <label>Current Password</label>
+        <input type="password" id="adm_currentPw" placeholder="Enter current password">
+      </div>
+      <div class="admin-field">
+        <label>New Password</label>
+        <input type="password" id="adm_newPw" placeholder="Enter new password">
+      </div>
+      <div class="admin-field">
+        <label>Confirm New Password</label>
+        <input type="password" id="adm_confirmPw" placeholder="Confirm new password">
+      </div>
+      <div style="text-align:right;">
+        <button onclick="changeClientPassword()" style="background:linear-gradient(135deg,#333,#555);color:white;border:none;padding:8px 20px;font-size:13px;font-weight:700;border-radius:6px;cursor:pointer;font-family:inherit;">Update Password</button>
+      </div>
+      <div class="admin-flash" id="pwFlash" style="margin-top:8px;">Password updated!</div>
+      <div class="admin-flash" id="pwFlashErr" style="margin-top:8px;background:#f8d7da;color:#842029;">Error — see below.</div>
+      <div id="pwErrMsg" style="font-size:12px;color:#c0392b;margin-top:4px;display:none;"></div>
+    </div>
+
+    <div id="admRoleBadge" style="text-align:center;margin-top:8px;margin-bottom:12px;">
+      <span style="font-size:11px;color:#888;background:#f0f0f0;padding:4px 12px;border-radius:10px;"></span>
+    </div>
+
+  </div>
+  <div class="admin-apply-bar">
+    <button class="admin-apply-btn" onclick="applySettings()">Apply &amp; Refresh Poll</button>
+    <div class="admin-flash" id="adminFlash">Settings applied!</div>
+  </div>
+</div>
+
+<div class="header">
+  <button class="gear-btn" id="gearBtn" onclick="openAdmin()" title="Admin Settings">&#9881;</button>
+
+  <div class="img-lightbox" id="imgLightbox" onclick="closeLightbox()">
+    <div class="img-lightbox-inner" onclick="event.stopPropagation()">
+      <button class="img-lightbox-close" onclick="closeLightbox()">&times;</button>
+      <img id="lightboxImg" src="" alt="">
+      <div class="img-lightbox-name" id="lightboxName"></div>
+    </div>
+  </div>
+  <div class="header-inner">
+  <div class="logo-area" id="logoArea"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXcAAABxCAIAAAChjHQAAAAAA3NCSVQICAjb4U/gAAAgAElEQVR4nOydZ1wTWdfAp6ZTQwdRigVsCDZU7IAdxd57L6ur4upadnXXtnZFsaCiooBdEAVBVEQEpCgKohRBegklhCSTKe+H2c3DUkJL0PXl//ODJLecmcyce++5554DJrtMA/4/QJIQj2e6ZwfLwvxbi9JGG/+/QETxb7+1DK0BKZHoLpzbpmLaaKP1QUAY/tYyqBwKx9nWXYw3/qSSxikABFXR8PcIRVEEQcAwDADgvz8nKYqCVfAskSRJkiQMIwAAEAQOQRAEQUrvpYXgOA5BEAgqQbAWPksUReE4DsMI2FoPZWP6QVQvxreGogAIMtqwDtXVaUkzJEmWlJQUFhZ++fIlMfH958+fysrKMEwmlUpZLBaLxeTz+aam7S0tLdu3N9XT09PW1lZTU2u1HxvDsKKioqKiotTU1OTk5LKycoqiKIpSV1c3MzOztLQ0MjIyMNDncDgt6QUEwfPnL/j7+6MoKv+QIAh1dfWdO3d06dKlxddRk+Li4t9/3/3lyxeSJJ2dnX76qaVDhUwmi4mJGTBggFLEo0lNTd2z54+KiooaGpAkycY3AoIgCIIoirJYTFPT9ubm5t26dTMyMtLX12MymY1vJCLi1fHjxwmCqP7s4TjeGGHAf4AgqMFHlyRJHo/366/bunXrprjkj69lKBzXmjBW02l4s1v4/Dn17duEe/fuBQUFi8ViiUTCYDCMjIz4fL6GhgYAAAKBoLi4OC8vr6KiHEFQJpOJoqiGhsbYsWMdHAbp6en16mWrpaWpvGv6H1KpNC4u7sOHD35+N6Ojo2UymVQqgSBYTU1NU1OTVj20HkQQpH379gsWzLe17WVn15uWvBmMHDliz549eXl58pkLQeDz5s3v1Kmz8i7rf+jp6VlbW3t4eKipqf355x8t19qhoU+PHDl8584dHo+nFAkBAOjSpYuJicnBgwfoOZccNpvdyBYoihKLxSRJ0H9CEMxkMhkMBgRBdnZ2M2fO7Nmzh52dXWOasrfvv2fPnqdPQ+XCkCRpamqqq6urWNGAIFhZWSmRSIRCYVVVlUQi/ve3EK2AqstMUdTkya4Nahkw1sy6MaL/R6EIAtXTtbx8jtPVqhnVU1NTvbyu3L17Nzk5GQAoPl9n2LChgwY5WFtbmZqa0lqGfj4EAkFubl5WVmZKyqeXL1/GxsZWVFTgOA7DsLq6evfu3fv27ePo6Dho0KAWzibkyGSygIAAX1+/p0+fFhUVMplMS8uOI0YM79q1q6mpqba2toaGBoZhRUXFOTk5nz7RUr0RCoVqaup9+/aZOnXalCmT+Xx+M7pev37DyZMn6QuhKIrBYPj7Pxg4cKBSrqs2X79+tbPrPWHC+LNnz7Z8UbZw4aLbt2/duXNn5MiRShGP5s2bN2PGjBWJRPR0BsdxJyfHbdu2EQTRyBZEIlFJiaCoqDAzMzMqKio5+WNlZSX9CJEkaWBg4OzsPG/ePAcHhwY1bVBQ8MSJExEEAf5Z5J4/f27ChAkSiURBLRAERSKRRCKprKwUiUQlJSVlZeWFhQWZmVnJycmfP3+mdRBJkrT6AwCgqqpqx47tv/32m2J5fvC5DCWT6S2e3wwVU1VVdeXK1UOHDmVlZREEwefzFy9eNHfuXCsrq9rDqZqampqaWvv27e3t+wMAQFFUXFzc3bt3fX39vnz5IpFIIiMjIyMjz5zx6Nat26RJk8aOHdOg+ldMUFDQkSNHwsNfisViDoczY8YMV1fXMWPGcLnc+qrgOB4REXHv3r2rV6+Fhoa+fBnh4XFm1arVM2ZMV1NTa1LvPXr0YDKZFEWBIEhRFIqiFhYWLbkcxbRr105bW9vY2LjlKubjx49RUVFCofD27TvDhw9XoomnQ4cO3bt3Cw9/Sa9uSJIcOHBQv379mtcaQRAfP6YEBj4MCQl9+fIljuPFxcVeXl53796dOnXqpk0bLS0tFVS3sDBnsVgymYz+gXg8Xvv27dXV1dXV1RX3q6urW588RUXF0dEx8fFxkZGvXr9+XVUlRlGUwWCEhIRu3LhJTU3RxPC7M6QpEUqKqQ8drDtnZlMrlpSUrF69euPGjTk5OSRJ2tv39/Pz3bt3r7W1dWNm7CAI2tnZ/fHHHw8ePFiyZAkEQTAM0w/f27dvt23b5uIy0dvbuzmXBAB5eXmrV6+ZPXtOaGiYTCbr16+ft/c1Ly+vqVOnKlAxAAAgCDJkyJAjR448fBgwc+YsCIISE9//9NNP06ZNS0lJaZIMOjp8DodDURT9JwRBSlx91ImlpQWCoA2Xa4iQkNCPHz9yONxHjx4VFxe3vEE5amrqOjr/W5JQFGVgoN/s1mAY7trVevPmzb6+vleuXLG1tSUIgsFgSKXS8+fPT548xd8/QHF1uSmHoigmk8FgMJotDN2ggYH+hAnjdu3a6evre//+/eXLl3O5XBzHv3z5gmFSxdV/WC1DEQSsrWmwehnMU/Tu1aaoqGjRokVXr14DQRDH8UGDBt24cWPo0KHNsAhYWXU5fdr9woULenp6GIaBIIggCIfDyc7OLi0tbWprAABERka6uEw8e/asUCjk8bjr1q0LDHw4ceLExj9DIAj269fPy+vyiRPHDQ0NCYJ48iTE2XnU5cuXcRxvZCMIgtaYBahid6k6GhqaAEC1sBGpVHrz5k0mkwlBUH5+/o0bN5QiGw0EgTD8r3uCoi16sWk0NTUmT3Z9/PjRL79sZbPZBEFwOJyPHz8uXLjQw+NsfbVqGFAAAKyxJ9gSNDQ0hgwZcuLE8Rcvnk+ePFkoFBYUFCiu8uNqGRnOn+KqPtC+SbWkUun27duDgoJZLBaO4127dj137my7du2aLQYIgjNmTL9+/bqFhQWGYQAAUBTF4XBsbHo1tambN29Omzbj3bt3MAxramrs3fvngQP7tbW1myEViqJLliy5edPP0tISgqCCgoL169fv3v27VNrAoPQPLX3hm44Senz+/HlcXBytEEmS9PO7KZPJWt6sHKqmjEq7SxoaGr//vuvUqVN6enoymYzBYFRVVbm5uZ0+fVpZXTQVEAS7dOly8eLFTZs23b9/X3HhH1PLUDjO6tzRcO3yplb08fG5fNmLNpshCLJ586ZOnTq1XJ6BAwd4eJzR1tYmCIKiKC6Xa23dBFMRRVF37txduXJVYWEBCII6OjqnTrmvWrWKlrPZ9O/f39v7mrm5OUmSMhm+d+/+ZcuWi0RVLWnze+bevfvyKRiCoJ8/fw4JCfm2IjUeerjy8PDQ0tIiCBKGYZlMtmvXb3fu3PmGUnE4bDe3zQ0Owz+iliFJkMEwXLsCaeI4X1hYeOTIUXq2SRBE7969p0+friyhBg8evGPHdgRBcBzv3LlzkwyuV69eW7ZsmUgkgmGYw+EcOHBg6tQpSpHKxsbm+vXr7dq1IwiCzWb7+Phs3/5rk7w8/iskJLz99Cll6dIl9IwShqGSkpL79x9QtWYg3zOjR49yc9sMggBFUQiCCIWVv/32W15e3jcUiclkzp49W/Ft/AG1DInJNJ1HaE+a0NSKnp4Xk5KS6AkCjuPjxo1r4WShBosWLRo9ehSGSbt3717dq00xjx8/3rRpk0gkQhCEJMlffvllzpzZSpTK1rbX6dPuGhoaBEEgCOLhcXb//gNKbP874cWLFzY2NkuXLrW0tKQtUCwW6/Hjx1lZWd9atKaxbt26cePG0roSRZHk5I979vzxbUWqZQaqyY+mZSiCQI0NDTesbaqxViQSxcREAwBAV4QgyM7OVrmysVistWvXQhBsZtahkVUSExM3bNhQUVGBIIhUKh03btyaNauVKxUAAE5OTps3bwL+eVwOHz4cEKBoC+M/R3l5+a1bt0aNGtW5c+d+/frS5hgIgnJycm7f/pYrjmYAw/DatWvZbDY9fUAQ5PHjR7Gxsd9aLkX8WFqGokAQNFi5lG3ZZPeNzMysiIhX9GYNQRAmJiYGBgZKF7Bfv37jxo0zNDRqTGGJRLxjx87U1DQURWUymbm5+Z49uxvvTtokVq9ePXLkSAzDYBgWiUTr1v3U1O3t75mIiAhNTc0hQ4YAADB79hwNDQ16VQhBkL+/f+Md574T+vbt6+joSOtKBEG+fMm8e/futxZKET+UlqFkOK9/X75rk9dKAADk5+eVlJTQ1kF6G6jxh0caD4qimzZt7NhRkUuVnEuXLj969IjFYgEAQBDE+vU/WVk1x4O5MbDZ7F9+2aKmpkZ72WVnZ+/du6/RW07fOz4+PsOGDaVXqcOHD+vSpQutWRAEefs24cGDB99awKbBYDCGDRsq9zxgMpnPnz8XCoXfVioF/EBahqRAFtNo8wZEszknhuhjtf9rjCRVZAQdMGBAjx49GiyWlJR0/PgJevkmk8lsbW1nzZqlCnmqC7ZixQraCR1F0bt37wYEPFRpj61DQkLC16/ZK1eupP+EIGjOnNnyuUxFhfD58xffVMDm0Lt3bxMTE7mujIuLz8zM/NZC1cuPo2UoGaa7cA7PzqZ51blcbnVn1uLiYhUNDjAMN8KHjbpwwTMjIwNFUTqiwsaNGxt0D285U6dOMTU1pRUuhmFHjhz5AaYzwcFPunXrRk8JaUaMGGlubk7PBZhM5s2bN5OSkr6dgM2hc+fOZmZm8ukMRVGJiYnfViQF/CBahsIwds/u+ovmN7sFPp+vpaUlH+JKSkoSE98rT8Cm8fVr9rVr1+gdLplMZmdnN2LEiFbo18bGZtSoUQRBAn+PkHHe3tdboV/VUVpa+uhRYI1pYKdOHeUrDtopMTQ09BsJ2EzU1NSqj4skSWZmfr+bZT+ElqEokMUyWLGYYdh8e62+vr6NjY18cEAQ5P79e0qSr8kcOXK0rKyMXsGBIDhmzGg+vzk+vs1g3ry5TCaD7hfH8Rs3btCbpv9R3ryJVVfX6N695tnUGTNmaGpq0oMKgiDe3tcVn1f+3qg9I66oKP9WwjTIj6BlSCmmNW609oRxLWlES0vLyspK7nKOIEhISKifn58yBGwa+fn5T58+pS0yFEVpaGhMmaIcH7zG0L17jwEDBtD3gcFgxMbGPnnyn3GQrc3p06fHjRtb+zDngAEDzMzMaC0Dw/CnT5+ePHnyLQRUGo0/htb6QKRY3Br/JJLaxzyUAoXjDBNDg+WLWt7U2LFj+Hw+bVEDQRDDsF9/3f7iRWubBkNCQtLS0ugNERzHBw4c2L59h1brncvlODg40PMXCIIqKipCQv6rr9+HD0lFRUVjx46t/RWKouvX/4TjBAAAEAQJhcLAwEetLmBLqPk2tfDUtUpB+NMnq7wTEKJkuPDVa0IgAJQbtJWiABA0WL2cbaWEWJBOTk4jRoy4ffs2PRdFECQrK2vOnDleXl7Dhg1refuNgSCIsLAwiURC+8VgGDZ06BAUbdUwQP369dXR0aEDMtEBRCoqKlrB9qx0rl/37tevn5FR3d5J/fr1MzVtl5ubiyAIiqL+/g/WrFndtWvXVhayeeA4UX3yAoKgpqaWUlqmj9op1+sdMTv2lxKbq4/KN/HlT58pPQw3icnUhwzSnaW000Zbtri9fv26oKCAvssMBqOoqHju3HkrVixfvXq1lpZyfkgFlJaWxsS8occlkiTV1NQ6d1Z+MF3F2Nvbd+3aNSIigslkwjCckZHx9u1bBweHVhajhQgEgsjISAWnJSwsLFxdXY8dO4YgCAzDRUXFz58//69oGQzDqh8oB0FQX1+v5c0KhcL79++7uroqV8u0hl2GqKrK/esoUSFUrpahCBLR1jLasBZs9JmgBunVq9e+fXvpsA/0JwiCCASC3bv3ODk5e3icLS9XrY0tNTUtNTWVnkzJZDIbm562tk2OEdFCeDyetra2fP8Cx/GnT8NaWYaWExYWpqGhWdvuWx1nZ2dNTS062i4EQadOnfqv2IBzcnIKCgqqG4BbHjygrKxsy5YtV69eU66KAVpHyxT73BJGxUBKn/bjMv40V14fJZ82mjlz5rFjR+mAhvQndOSx9+/fr1+/fvToMVu2bP38OVVFj2N4+Au5NyBJksbGJvUFSVQpFhYW8ieYJMnPnz+1vgwt5M6du2PGjFF8IGPo0CE9e/agd+4hCCooKHz27FkrydcykpKS0tPTaXVAkqSurq6ZmZmC8grGd4qiRKKq0NCnLi4uZ8+eQxBY6Yk3VL7gl6SlF5z1BEgSUKqCpGQyVpfOhmuaHEGmMcyfP19PT2/Lll+Sk5PlgZQRBKEo6s2bN7GxsRcvetrY2IwZM3rQoEFdunRpatxcBSQlJcsnESAIKrHlJtG/f/8zZ87QkX0BAMjJyZXJ8FY2D7WE+Pj47Ozs8eMb2HZEEGT27NnPnz9HURSCoPLy8qtXrzo5OX2HKZ9q8O7dOzrkMwAAMpnMwcGhvuU8CIIkSX75kqmjoyN3SgBBUCKRlJaWFhQUxsfHh4aGpqSkSKXSBk9XNw+VPze5h47LcnJB5RrAKQpEEeOtmxCVGUpGjx7duXPnP//c++DBA4FAwGKx6Aw19OEmsVgcHh4eFhZmZGRkbGzcr1+/SZMmmpubGxgYND6kQ50IBAL5/yEI0tRsZj6TFmJv3x9FUflOU35+fmrqZ9WdolI6Dx7429nZNua865Ahgzt0aJ+TkwvDMIqiMTFvPn78aG39XSf2EIvFz549lz9pJEna2dnV9+BBECQSibZs2UIHhKc/lEgkUqlUJBJVVYlIkmSx2AiCMBgMFc3QVatlyoJCykPCQGUv8ygc1548UWOwqlJz0Jibm3t6XggLe3bmzJmQkJCKigoURWEYlmfnQlG0uLg4Pz8/Li7u3LlzHA5n1KhRzs7O7dqZDBw4sHnqpry8nH4U6AwknTurJMlRg3A4HA6HQw9uMAwXFRVlZGT8V7RMfn7+48ePDx8+1JjC5ubmU6ZMPXDgAJfLRRAkLS09ICDgO9cyUVFRUVFR9AMmk8m6dOkyfvz4+gqTJMlisSZNmiQ/VAEAQGZmJo7jOC4TiyVpaWmxsbFSqRRFURWF9FKhlpEVFOYeO0WKxcqdyFA4zmxvarBmuZLnR/UwbNjQAQPs4+Li/Pz8AgMf5eTkiMViBoNBmy2qu2BKJBI/Pz8/Pz9tbe1u3br17dt31KhRtra9Gh/fv6pKVFlZKZ+ywjCsp9f8OPgtAYIgNptNh0Cn0/Q0Lxz6NyE8PNzAwKCROdIAABg6dMjFixeFQiEMwwwGevv2nQ0bNrRwTqo6CII4c8aDjv4LAABJkhMmjLesP9QJRVEsFmvGjBl9+/aps0BRUVFiYuLdu/d8fX2rqkSqkFmF68+C85eq3r5Xui6gCEJvycJmRJBpNkwm097e/ujRoy9fhru7n1qyZImurq5UKsUwjE4MSs8+6PUUk8kUCoUvXrw4fPjwqFGjHR2dfvvtt5iYN43pqLJSRKc6AACAPiSpo9OcrGwth56sySfYFEX9h84Z3Ljh4+Tk1PjAHc7Ozn369KG9MWEYTk5O9vf3V6WALcLL68rDh4G03RfDsK5drd3c3BRXoZNA1vetrq7u8OHDT5484e/vb2vbWypV/g+tKi1TERFZ7HsLYih5QCClUg3H4fzprspttpHo6urOnz/f3f3U48ePHj4MWLZsmbGxMY+nhmEYnXOPLgZBEJ1+FIah+Pj4PXv+mDx58qRJrk+fPm3oXf2X7Q2G4Vbw0Gkk/5XwuG/evCkrK5s1q2lJuFxcJtB3HgTBqqqqe/e+2RE2xbx69Wr37t0kSUAQJJPhfL7OH3/8odmsUCe16dev75Url21teyn9sIJKtAxRKSo4e5EoKVWupy9FEKiujsGqZbBq4sU1EhiGraysHB0dT548ERcXe+/enV9//dXZ2UlbW0s+wZEXRlGUw+EUFxcHBARMnDjJ1XXy8+cv6g/O9q8xhyRJobBSxVfzo+Hv79+9e/emZgF3cXGxsLCgfxcURcPDX8bFxalGwOYTFBS0YMGC3NxcOoEBh8M+ePBgnecnmo2VldWmTZv+G/4yxb63KsKeg0xlr5VwXGf2dLW+vZXbbEtQV1e3t7fftWvnjRs3QkJCLl26OGLECBMTE4lEUt1cD8Mwi8UiSTI4OHjKlCnbt+8oKSmp3RoMI/I9VDqPQnFxUStdyb+hKKpGEC8EUW1eN6WQk5MTFvZs7tw5Ta2op6c3evQoeqZJnyz5rpKolJWVHTx4cOHCRdnZOQwGQyyWmJiYXLhwfs4cJQc2gyBIV1dX6TYp5WsZSXpG/okzIAQp2dNXJmN3tTJYvkSJbSoRNTW1zp07z549OzDwYXh4+Pbt20eMGIHjOIZh1f1fmEymSCQ6ePDgrFmzc3JyajTC52vzeDz5600QRGlpWatexj+QJCm3Q1MUxWQyVZ2jVinExLzR0dFpXg7yiRMnGhgY0NMZOrRVRUWFsgVsMtnZ2ZcuXXZ0dNq27deSkhIcJyiKmjjR5d69u66u38Zu0AyUv8ecf+osXiIAlWqRoUgS4nCMNqyF1b+Nl1qTMDDQ37VrZ2VlZUhIyPnzF8LDwzEMk48PdE6lZ8+eTZw40cfHp0Yeey6XQ/8HBEGpFEtK+tDa0gMAAAASiUQsFtNahiRJbW3tdu1MvokkjYckybNnz7q6ulYPi9d4BgwY0KlTp5cvX8IwDEFQUlLy06dhEye6NFueZqw7KIqSSiUikSg/vyAmJiYiIiIqKvrTp08YhiEIoq6u3r9//8WLFzs7O6koyLyKULKWKXvyVPDgIajs2TUlk2lNmqA12km5zaoUHo83ceLEiRNdfHx89+7dl5yczGQy5cZdBoMRFxe/bt26K1eu8Pn/20ji83XkZUiSKCkR1NG06nn79q38gAVJkjo6Ou3bK3Jg/x5ITEysrKx0cWlObHkAACAIWrJkcWRkJPBP3I+7d+82W8vAMHz37r309C+NSJBASaUSiqJoN7ns7OyUlJS0tHSCIGgrr5qa+pAhgwcPHuzgMHjgwAGqTkmuCpSpZXBBae7hk5QUA5Xqik7hBNPU1GjjOiW22YqAM2bM6Nev3+rVq0NDn1YPAsJms0NDn1644Llly/92Ig2rhfujKKqy8ttYf1++fCmff5EkZWraTk/vGxynahKXL1/u2bOnnl7zjyaPHj3axMQkJyeHdoN69uxZdHRMfW4mikEQ5PHjx42PjFVWVkqSFARBEAQhCNKjRw9ra6vBg4eYm3fQ0tI2Nzdvqj37u0KZ6iDf44IkORlUboIRigJgyGDNcoaJsTKbbV3MzMx8fX0XLVrs7+8vXzqBIEifA16wYL6+/t/ed0OGDHF3Py0vkJ+fLxQKW/80U3JyMkEQtKgQBDaYCFn1gACgyMyXk5MbF5dw7pxHS/rQ0tKaNWvW3r17YRhGECQ3Nzcq6nXztAyGYXv27HF1nVQ9PkOdgCBIUdRPP60PDg6mDwEgCOLmtnnatGnNuojvEaVZf4Wvo0t8bir3SCQAAJQM1xjioO2izO26b4KamtqBA/u7du1a/bGjnfcvXrwo/8TW1lZbW4s2GDMYjISEhPj4+FYWFcOwsrJy+VsNw3Dv3s1505QqkpSpcMsyLCxMXV2tQ4cOLezI0dFRT09PvqV98uSpOncDG4SiKENDA1NTU4uGMDc3t7Cw2L79VzoOMQiCYrH4wIGDX79+beG1fD8oR8uQYknecXdcUAoqd9FIkhCPY/jzGvi/sMHRIObm5j//vKHGmVeSJKvHgtTS0rKzs5OnWC0uLv7wobUNwG/evElJSaFPYFMUpa6uPnTokFaWoQa5uXkgWO+ziuO4r6/f/PnzW56ob8AAe3t7e9rjCYbhrKysqKio5jXVpHxe/fv3X758Ob2VTo8uR44caV6/3yHKmXoUXfcVvopS+mECUoYb/bSK26O7cpv9hjg7OxsaGhYUFFT3ixGLxaWlpbSbL5fLtbe3f/ToMf0tgiCxsbEkSbZmLILo6Jjc3Fx6F0Mmkw0aNKiGsaN2cABVJ4GtqqqCoHpXTB8+fCgsLNDW1vry5UsL/VaZTGafPr0DAwPpPymK8vS8OGbMmJa02UhWr14VEhISFxfHYDDYbPbVq9fGjRvXOhlyVI0StEzVx5TC85eV7oJOSiS8fn1056o2oWIro6OjM3PmzIMHD8p3WyEIEggE6ekZdnZ/HyYYPXqMp+dFeTzax4+DcnPzTFrLLIVhWGRkpFypkSQ5YsSIGpGrORzOv085kWKxWHUONRiGCYVCBdG8vLyuZGZmrl69RinpQCEI4nA4EomENpzFxcXFxcW3QsRCAwODbdu2zZkzhyAIEAQrKir27z/Qq1cvbe1WSpKjOlqqZSiSLDx3SZqZCSl1A58USxAdvv6KJeg3Oi6oOqysulQ/RgCCoFQqEQr/5wDWq5dNx44ds7KyEAShddDDhwHLl6skXldtUlNTQ0NDabWCYZi1tfXo0aNqlGGz/6VlSJISi8WqE6m4uJjD4dQXJDw3N/fNmzcXL3r26NFDKVMqFEXPnTv3xx9/stlsBEFycnICAwNbJy7q2LFjpk+f7uXlxWAwGAxGeHi4l9eVDRvWt0LXKqWlWqb0UVDJ7XtKUzEUQOEyAEY0Rg4zWLlEbUB/5TT7PVFXOLKaa4ENG9a/fPmS/j+O4w8e+M+fP795zmZNxdvbWygU0lqGoqjhw4fXNqny+dpsNlt+Ep0kydLSUlNTUxWJlJuby+Vy67PsBgQEqKmpOTk5KfH0zfDhw93dT1dVVUEQBMPwnTt3Vq5cUd2tSUVAELR586ZXr16lpqbSwYwOHjw4fPjwnj0bTqz+PdOi1b6sRJB/6iygpKz1FI5TMozTrav5qcPmZ0+0sopJSHh769at1uyRhqIoFEVruHIOGjSod+/etA0YRdGIiIinT5+2gjAZGRn+/gFyl18DAwM3t821ixkbG6upqVUPvBYdHaM6qT5//qympmZpaVn7K5lMFhDwcPr06co94Ofg4DBixHD5saaUlBTaW68V6Nix44YN6+lYDXQm5b1796ra7Lf6gdcAACAASURBVKVqWqRlCs9fqkr80PJQeBRBkBIJs0N7oy0bO9+5rjVuNMzhtLDNpnLo0KE9e/YUFan8dCJFAdVXTPQmjrHxv8wuXC53yxY3NptN231FoqpLly63QoQXPz+/jx8/yvNzL1q0yNDQsHYxFoslj2VNR5B9/vy56qR69y6xPuP3mzdvBAKBk5OjcnsEQdDJyYnBYNC/lEwmkzsxtQLz5s2TH91EUfTx48e+vt8gx6kSab6WqYyNL7pyHUKQFp2KpCgSw2ANDf2Vyzpe8zRcu0K59p1Gcvv27YCAgPfvPzx+HKTqvlJSUqr/SVEUj8erbdocOdJx4sSJ9HSGxWI+ePAgIOChigX75O5+GkVR2r++Z8+eixYtrK+wo6Oj/M2HYTg9PT0/P18VUgmFwtjYN/V5Ht++fcfBYVBj4vs2FVdX1w4dOshT3KakfExIaCXHJRRFd+3aZWhoiOM4BEEYhu3fvy83N7d1elcFzdQypESSe+gYXl7R/AgyFEXJZABF8ae4dvS+2G7HFqZp3Q6mJI5TqswBnJ2dvXfvPrFYjKLo8ePHVRp6srKyMjAwsPqWDa1lajt6oCiyffuvRkZG9NYsCIJ79+7NyVHho3b48OG8vDwIgkiSRBBk27atCkwtffr0kc/IEARJSkp6+/adKqRKTU2Nj09wdKzjCNuXL19evXo1c2bTAlY1Ek1NTRcXF/mi6cuXTD+/m6roqE569eq1YsUKOgwjgiDJyR8VpK/7/mmmjii+cVP4KqrZofAomQwAAF6/PhYXPTr89Qe3e90J/UhMlv08PP64OyFToZY5ceJEQkICg8FAEOTDhw8eHmdV11dubu7nz5+rz/9hGJ4/f16dhS0sLH777TcEQejX/sOHD4cO/aWiJbqf300/Pz9a/clksnXr1k2aNElB+U6dLJ2dneRJDqqqqq5du6YK2UJCQiiKGjZsaO2vXr582a5du+7dVeVORedNp6czDAbj6dOwwsJCFfVVm1WrVla3zXl7e39XIW+aRHO0jCTjS8H5S3SO6qbWpXCckkrZ1lbt9u+2vHpBY/iQ+jJDFr1NfLpu45Olq/RsbRC2qrZXMjMzvbyu0FMJevfnxIkTERERKuouMPARjuPyPSaCIIyMjJycnOsrP2/e3J9+Wkc/ajAMX7jgeeOGj9KlSkxM3LZtm1QqhSBIIpE4Oztv2rRRcRU2mzN58hT6DA4AAAwGIzg4WOluyqWlZadOudvb2+vo6NT4SiKReHvfmDBhvCryB9H07dt34MCBdDQyFEXj4uKePVOh+akGGhoaO3fu4HK5JEnCMCwUCvfu3ScQ/GdivFenOVom99AxLCu7qUZfiiRJqZRhZGjotqHTjcu606fUF1izPONL5G9/BM1f8vnWHUtXl3bDVOje3q5du7lz51RPIykQCDZvdlPF2iQvL+/GjevyAZ+iKIIgFixYoKtb8xWSA0HQtm3bZs6cQUcdx3H8119/VW7+w+zs7JUrV339+hVFUYlEYmPT88SJE43ZtXV1nThkyGB6OgOCYGlp6e7du5Wb0Of06dN5eXkuLhNq7+LHxyeIRJVOTioMBoKiqLOzc/U9+5s3W2/RBACAk5PTggXz6YeTyWRGRkaeO6fCibbqaLKWKQsKLQsObVIEGYokKakU5rB1583q5ONl9NNqRLvuoNmS0tK3p88FTJnx/sIlcXGxVieL7kvqNUAqBQiCtm7dOm7cOIlEIh+Wo6Kili9fXlam5Dh1Xl5eiYnv5WeypVKpjY3N4sWLFNficDiHDh0aP368RCKBYTg/P3/lylUvXrxQikhFRUVLlix9/fo1g8Goqqrq1KnTpUuXzMw6NKYuj6e2ceNGdXV1Wm8yGIyHDwOVuN6MjIx0d3e3srKaMKGOkDHe3tf69u2j6vS+ixYt7NChgzy9QUREhEr37GsAguCmTZs6d+4sHwU9PM6+e6cS+1ezIQiiQZGapmWwgsK8YycpsaTxRl9KJgMRVHO0k6XXOdM/f2N2aF93yxUVn/xuP5wxN2bfIUlJGcxggDBsPX+epuozovD5/NOn3Z2dneXRMzkcTmho6KpVq6tnemwhT56EHDt2XO6Sh+O4rq7ugQP763NprY6urq6n54UZM2bQ0RjS09OXLFn65ElLV+lpaWlz584LCwtjs9lSqbR///5+fr5NCmfp5OS0fv16kiTpw8QQBO3bt+/BgwctFAwAgPT09J9/3lhQULB+/U+1Q8ZkZma+f/+hFfyhURQdM2a0XMsUFRU/eRKs6k6rY2RktGXLFtrTmnZE3rdvn0o9rZvK8+fPG3Q0a5qWKbzoJUp416hTkRRF4TgpkXLtbMzcj5ifOcHr0xusRzd9CQoOWrzixaZfSpNTIBQBYYjEcd1ePbvMnt4k8ZqNoaHhtWtXp06dgmFS+XncW7duzZ49OyMjo+Xth4U9W7RoUVlZGQRBFAVIpVJNTc3Tp92HDh3ayBY0NTU9PM64uW2mlVRmZubChQuPHj2qIM9OQyKFTZkyJSQklLbFuLi4+Pr6dO1atxleARs3/rxhw3oMwwiCoFNNr1q1+t69+82TiiYpKWnmzFmvX0fOmjVr3rw6TOPBwcE6OjodO3ZsSS+NZM6cOXRMBgAAYBjy87uZlZXVCv3KmTJl8pgxo+mlKJPJvHv3Xisv3BRw6tSp+fMXjBzZkL8S1WiEMbEJ3fvEtu8Sa2bdwD/TLm9MOiYOdirw8sZKBPU1SMhkhW/fBS1afqlzj3PG5p7mVn//M+viaW6VHvio8bIpBaFQ6O7ubmLSDkWZXC6Px1NDELRHj55BQUH0NKcZiMViT09PY2MTFovN46lxOFwGg2llZf30aVgzWiMIws/vpoWFJYPBZDJZbDZnxoyZCQkJTWokJydnx46d+voGKMpgMJh6evoHD/5VVlbWDHloMAzbtm2buromfY1MJovP13Fz21JYWEjvxTYeqVR67979Ll2sAAAYPHhIZmZm7TLl5RVDhgx98MC/2QI3CaFQOGHCBARBeTw1Hk8NguDLly/XLiaVSmfMmAHDCF0MRRnXr19XlgwJCQnGxsZsNofHU2Ox2NbWXVNT0xSUT0/P0Nc3oJ9hNptjbGz8+vVrZQlDkmRZWdm9e/ednUdxOFw+X6eoqEhxlcZqGVwo/DR3yRsjiwb0S/sub4wsEnrZZ+8/LM3LV9BgWWpa+NYdXt1szxlbXOjQ+X8qxtzqrGGHkJXriOa+2C3k7du38+bN19DQRFEGi8VmMJhaWtqLFy9JSEho0jsjlUqfPn06aZIrl8tjsdgsFhtFGVpa2itWrExPT2+JhBkZX1atWsXn68AwAoKQsbHJL7/8EhcX16B4GRkZR44c7datOwwjEARzOFwXF5eIiIiWCEOD47ivr6+VlTWCoPTFMhjMHj16Hj169OvX7MbcN5FIFBwcPGvWLC6XBwDAiBEjPn5MqbOkr69v585dUlNTWy52Izlw4CCD8ffAw2KxbW3tSktLa5QRCisnTHCRKyMUZXh4eChRhtWr16Aog24cQRgzZsyoqKior3BqaqqWljYtMIfD1dHRffHiRctlKCkpefEifOfOnYMGOXC5PBRlMJms7t171L4bNfh7J7JBCr2ufd2xB4RhBbvXpEQKa2poOo0wXLuSaWYKQnVbiCtz81J8b6Xc8KvMzYUZjBo7kRRBMPlazpfP66rMD6JBZDJZVFT0qVOnYmJisrKySJICAMrQ0NDe3n758mXt27c3MTFms+s4A4FhWGFhYVFRUVxc3JUrV5KTPxYVFcEwDIKgmZlZ3759161b26tXr5bnuyFJMiYm5vjxEy9fvszOzgZB0MDAwMrKaubMmd27d+PxeOrq6jAMEwRRUSEUi6syM7Nu3rwZExPz9WsWhmHa2vw+ffqsXLnS0XEkR3mHOb5+zT5//vytW7fS0tLosxEQBJmYmHTr1nXatGlmZmYcDo/JRLlcLgRBlZWVMplMLBaXl5cHBwcHBQVnZ2eXlBQbGBguWLDAzW1znXk1i4uLHR2d9PR0b968qa6urizJFRMWFjZz5iyhUAhBEEVRJEnu3v37pk2bqpdJT0+fOHHS58+f5bll161b+9dffylLhpSUTwMGDJBKpbT3AEEQbm5uv//+W52FX7586eTkTMchpwvfuXN79OjRjemIoig6m1hFRUVlZWVVVVVFRUVCQkJwcHB2dnZpaVlhYSGCIAiC0IdLli1bdurUScX+BI3SMtLMrBTX2bLiorpD4VEUheMABKkPHqS3eL7GUIf62pGJqtLuB7w7e74sNQ1G0TpbIyRSm7Ur+/yyqfZXrc/nz6k3b95MSEh4+fJlfn4+fa+0tLQGD3awsbFRV1dH0b9NVBKJtKpK9OlTSmTk68zMTHoZjyCIhYVF//79unSxmjFjesvjRdYmISHh9u3bUVHRUVFRtFEQhmEURfX1DVgsJoZheXl5BIHjOEFHLenRo/vAgQNHjRo9ZkyjnrlmkJeXd+PGjaio6BcvXhQVFVMUSd8NCIJQFIFhxNDQEEGQ7OwcHMcIgvwn7hRlYWHh7Ow8a9asgQMH1tkyhmHLl6+4fPnS1KlTr1692vLIeI0kKSnJ0dGJHjAAACAIQlNT88oVr1Gj/hcTw8fHZ86cufLxQyaT9erV6/nzZ8pS4gKBwMXFJTLy9T8h30mCIH7//fcNG9bX7mLatOm3b9+Wu5jLZDJnZ2d7e3vFbpMgCAoEAqFQWFJSIhCUpKdnlJQISJKQBwajDfzyJAoURWEYdvXqldmzZysWvmGfFwon8o6fxvLzoToDrxIkRRBsm+76SxdqOY2E6nGfI6TY16fP3l+4lP8mFgAApJ4gBqRMpm3dpevCun1hW5+OHS23bdsqlUpzcnLfv09MTk7+/PlzRsaXtLT09+/fy2S4PC8aDEMgCLHZ7A4d2vfv39/U1NTS0sLKysrc3FxXV1fpKUHl2NjY2NjYREREnDx58tGjxziO4zheWVkpFmfQnUIQxGAwe/fuMXz4sOHDh/fs2VPVUwBDQ8Off/5ZKpXm5OS8e/fuw4cPqalpWVlZ5eVlEolUKpXSOs/IyIDJZHG5XBMTk06dOvXu3bt3b7t27drVNyriOH706LEXL160a9eOJKnKSlGraZm0tDR1dTUmkyl32sZx/M8/92pra/ft2xcAgOLiYj8/PxMTE/kPTVGUQCC4fv36kiXKyVPIZDLNzMwzM7PkuoMkSU9Pz6qqKje3zdUzHISHh6ekfDQ1Na2eUyUx8V1cXGyDvYAgRKsSCIIYDIaxsaINUJIkuVxu+/Z17xr/q9kG5zJlQU/S12wEZLIau9cUQVAynGFipL98MX+yC1J/SvC8qJjEc56ZT0JBAAARpL7HiCJJEIYH7dvTaer3njSPIIjy8nKBQCCTyegZLO8flJ79UzEikejw4SNBQUFDhw61sLBAUbSqSlRYWBgUFBwfHy8/A6WmptarVy8rKystLc2+ffsOGTKEy+XW1yZFUapwqJXJZOXl5WVlZbRUDAZDS0tLQ0OjkcFGKyoqvn79Sr8AIAiampq2TsAdAABycnIqKipqyCmTyTgcTocOHSAIKigoKC4urjGW0CYJMzMzpcgpk8m+fPlSIxggRZEyGa6rqys/L0pRVFZWlkgkaoW0TRRFoShqbGzc4AU2oGXw0rJP0+aIP37+V4oliiIxGaKjzXd10Vswh9m+7jN1FEEIs3PijrtnhYRKBaVwQyMPgWFGA/uPvnoJat0X9b9LZWXl9evXORzu0KFDjI2Nq6uGkpKSnJzcN29irl27lpHxJScnRyaT0WYFbW1tY2MjbW2+iYnJ0KFDe/e2U1dXZzAYtFNGQUGBSCSyt7f/htfVxg9GA1ome//h/JNnILmCoCgKw0A2W9N5pMHyxZwe9XpwVRUVfbjo9cnvdlVBIYSgINzAeEVRFATDY3yv6dvaNP0q/p+Sn59PkqRivz6CIJKTk4ODgwMCHsbHx4tEIvoXp0dmejji8/kaGhpcLlcsFkulEm9vbzs7u1a6hjb+H6BIywij36QvXYOXldFmWkomA1GU072r0ZaNan1s6zvlKBGUpt33f+95WZj1FYTh+jzxakBgWPeli/vv3Nq8y2ijQYRCYWZm5pUrV169iszIyKCDPNChhel9EwyTqqur799/YOXKFd9a2DZ+KOrVMqRYnLZkVfmzcIjJpHCCksk43ax1F87hu7pA9SzDKJLMCHz03tOrICYWgmHF297/6gvH1dq1G3Xlgob5956M+QeAIMjIyMjQ0JC8vLykpKScnFwMwzgcTq9eNrNnzx4/fvy3FrCNH4169z6K/e5UvHwFMRikVMowMdGdN0Nn6mS0npBlFEnmRkS+v+iVEx5BYliDJpja1bstnt+mYloHGIYGDRo4aNBAkiTLy8urqqro+DXa2tqttmvTxv8r6tYy4k+pBR4XKAkGqnENli3SmTWd1bHeU4uC5JT3Fy6lBQTiVVUQijbVdktgmNGA/p2mTWma4G20GAiCtLS06nR+a6MNJVKHliExLO/kGSwnV3PcKIOVy3i968lEQ1GVuflJXlc/374nKiiAGQy46bklKZJE2OyuC+eh3NYOJ95GG220DnVoGSwvHwAA8zPHNJ1G1mfilVYIP/n4JV3xrviSCSII0tyZNonJLCZO6DBKhbGI2mijjW9LXdZfkiQJEkLrXkxhwsrsZy8S3D1KP6ZQFAW1wKuVIkmOvt5Yv2vqKksY1kYbbXxz6tIREFSfO+bXZy8+XPLKDgsHQACC4RZ6iFIkqd6hfWFcQuGb1shBQVEUU13d1HF4K/TVRhttyGnsmeyihLfvL13JDA6RVYqaYX+pt3sYBpobh6mpkDiu3aXTpEdKiOTWRhttNJ6G1zuivPzE8xc/37knKS6BUFSJKgagUxoosTmFkARBEspJtttGG200HkVaRlJS8tHH7+N1P2FmFoQgTfWCaRSqy3NRV1et2FsbbbTxN3VrGVwiSQ949MHzUsmHZAAEVaJf2mijjW8EHVWTzWazWyVhdE0tg0ul+a+jE06dKYxLIDEMUur66P85FEVFRkaWlJSoqakNHjy4kREP2mhlvn79+u7dOxAEbW1tVZGB+3vg0KFDJ0+eMjMzu3jR09LSkv4wIyMjMTERRVE7u971JSZvHv/SMkUJbz9cupoeEEhiMghF/h+qmKysrFevXgkEpRgmZbHYZmZmDg6DlBXujCCILVt+efkyvHPnLgkJ8a0WHkWlVFVVRUREpKWlSSQS+pjCgAEDVBEVsNUIDn6ybNkyCIJ8fX1cXZUf6qioqOjFixeFhYVSqZTFYhkaGg4ePLg1PbDLyyvc3U/n5eVlZ3/187u5bdvfR5Tv33+wYcN6Fot99+6d6mEAW87fWqYsNT356vXUu/clAgHMYDQ7AfZ/l/T09KNHjwUGBhYVFYnFYpIkmUwGm80xNzdfuXLFjBkzlKJrGAwGCEJMJhMAvo2FKC0tbdIkV7FYvGzZss2bWxT2VCwW+/j4eHh4pKWlC4VCmUyGoiiTydTR4Y8ePXrjxo3m5ubKErs1QRCYxWJBEATVE7i62RQWFp44cfLOnTs5OTlisRjHcSaTyWKxTExM5s2bu2zZsuoh71QHh8Pu0qVLVlamurpGp06d5J8jCAwAIIvFUvqFI9Lyig9eVz/53BRmZkEo+v/TBJOYmLh06bKoqGgEgXk83ogRwyEIjouLKykpiY+PX7t2XVRUtLv7KdUF1mw1MAz78uWLSCRqYUI7OjuKh8c5DJOiKNq1a9cOHTp8/vw5NTX169dsD4+zsbFxnp4XmpHg6UclKytrxYqVQUFBAABwudwBA+w1NTUTEt7m5uYmJyf/+uv22Ni4EyeO105xp3RQFD1x4viLF+G6ujpjxoxRdXcAACD+k6eXfU4DAAD+ISbwzUAkEv3xx5/R0dEaGuqbNm2cN28enfu9oqIiKCho165dBQWFly9f7tev36JFqk2n2wrAMEwHoG9hxMZbt26fOeMBAICjo+OuXTutra1ZLJZIJPr69euOHTuCg5+8efNm69at165da7VMA98zJEnu378/KCiIy+UuWrRw9eo1hoYGCIIIhcKoqOhNmzZlZmbevHmzZ8+eW7f+0grydO7cuXPnzq3QEQ1SlpoONToQzA9JdHTMgwcPYBhesGD+r7/+Kt/t5nA48+fP5/F4c+bMxTDp2bNnZ8yYXue6SSqVZmdnV1ZWAgDAZrONjIx4PF7zhCEIIi8vTyAoJUkCQRBDQ0M+n99gLRzH6dCzdOw7XV1dXV3dGtv2dNjdoqIi+k+RqLK8vJzODs5ms5s0V6fjWuM4bmxsfPLkCXmORyaTqa2tffbs2alTp0ZERAQGPkpNTbW1taW/FQqFIpEIBEE+n48gCEVRxcXFWVlZAkGprq6OiYkJn89v0NWgqqoqJyeHbkdbW5tOhwAAAIZhdFYgOvpynXXLyspyc/MwTApBkJqamrGxMaOJlseKigqxWEwH/dLV1W18jOfc3Fw/v5sQBI0YMfzgwYPyflks1rhxYzU01KdOnVZQkH/s2LFFixbq6+vLu6uqqoJhWEtLC0EQHMdzc3Ozs7NxnNDX1zM1Na29Q1RWVp6d/bWoqFBdXcPQ0NDQ0LDOW1peXi4Wi2EY1tbWbtJ4U1RUVFRUhGEYLZWhoWFjqiOQ6qMQf+dUVFTIZDIWi2Vra1f7Jxk/fvyiRQszM7PMzc3FYnENLfP169ebN2+dP3++srISx3EQBGAYYbPZ8+bNnTNnTpOMoJWVlYGBgadPn0lLSyMIgqIoOpbdsGHD1qxZY2PTs871WkVFRXh4+OHDR1JTU3EcpygKhmEYhnv37r169SoHBwf5m/Du3bspU6YSBEEbULy9r9+//4CiKJlMNmnSpJMnTzRe1IKCgsLCQoqi7OzsaqeRNTQ0XLx4sYaGJgiCYrFE/rm7++lTp05yudzHjx9RFLBv3/6goMcYJsNxnMlkMBiMcePG/fzzz2ZmdYcZysvL8/a+fvHiRaFQSJIEAAAQBFtaWrq5bXZ0dHz37t2sWbPKy8t/+WXrhg3ra9RNTHzv4eHx6NEjDJMSxN8pvXV1dZYsWTJlyhT5W62YjIyMefPmffmSSRDEvHlzd+7c2XgtU1lZSSeosrbuWlu1OTg4rFy5IibmDY/Hk0ql8s8PHvzrwoXzHTp0uHbtmkBQum/fvpiYGAzDAABgMBg8Hs/NzW3yZFd6hCgpKTl//vylS5fp5xlFURiGHRwcfv55Q58+fWr0uHfv3itXrrRrZ+rj42PeiLhOOI5HRUW5u59+9eqVTCaj06LDMGxtbbVq1apRo0Ypjkz0nzc0KAMK+CfBTe3vGAyGu7t7ndVCQ0M3b3aLj4+n00rw+ToURRYXF8tksh07dt644XPo0KHRoxtlq8/MzNy6dauvrx89GdHW1mYwGAKBQCKReHl5PXwY+PPPGzZv3lRD0ZSWlq5fv8HX11cqlaIoqq6upqGhSVuv7969GxQUtGXLlh07ttOFMUyWn58PAACdr0skEgmFQgAAMAwrKytryu0C6FyRAABIJHWnhV+4cOHChTVXl0KhMD+/QEND49mz5wcP/vXxYzKLxdbU1ARBsLi4hCAId/fTL16EX7hwvvZbERsbu3btT69fR4IgKF/uURSVm5sTERGxbt3a0aNHFxYWlZeX0TPK6qJ6eXnt3LkrO/srPQBoa2uLxeKKioq8vLy1a9fdunX71KmTDdqPBALB6tVrIiNfEwQ+a9bsX375pRm7ARRF4biszq927dpV+8OKioqCggIeT83b+/rp06cLCwu4XJ6WllZFRUVZWVl+fv7y5cufPAm+cuVKYWHhsmXLAgMDUZShoaFOPzw4jvv5+YWFPfX09Bw7dmz1lsvLK/Lz81ksNkHgDYotFosPHDhw/PiJsrJSBEHV1NQ0NTXLysoqKytzcnLCwp4tWrTw999/V6Cs27QMwOFwIAgiCCIgIGDixIlaWvWmfKlObGzsihUr09LS9PX158+fP3Xq1A4d2gMAkJmZdf/+vYsXLyYnJ69cufLKFa/BgwcrbkogEKxZszYwMJDFYo0dO3bJksU9e/ZEEKSsrCwkJMTT82J8fPzu3buZTMbPP/8sryWRSFatWu3n54cgyPjx4xcvXty/fz8URcvKysLCnrm7u79//37Pnj0URe7cuRMAgO7du0VHR6WlpS1cuEgsFs+bN3fDhg1SqZSiqKZuo+rq6tIZTt68iQ0NDR0xYkRjatFTMxzHN292g2F4+/Ydrq6uJibGAADExye4u7uHhIR8+PDhp5/WP3wYUF2kpKSkWbNmp6WlsdnswYMHz58/v1+/vmw2u7i4ODg4+MIFz9OnT6ekfEJRFADAGl5Ivr5+69dvqKqq6tix0/Lly8aPn8Dna+M4npyc7Ol58e7duy9ehC9fvtzHx8fExKQ+ycvLy1euXBUcHIwgyJQpk48fP6ZZf16gOpEvbSIiXmVnZyvoq8YdQ1FGSUnJoUOHDAwMtm//ddSoUdra2pWVlWFhYcePn0hOTr5167aBgSFBEMHBwdOmTVu2bFnXrl1hGM7IyPDyuuLt7S0QlK5fv6F9+/bdunWr3jIEwRAENWav848//jx48CAIggMGDFy+fNmwYcM4HI5YLI6JeXPp0qXQ0NBz586Xl1dcvOhZn49fm5YBbG1tBw8eHBYW5u/vP3fu3PXrfxo5cqTiKlVVVXv27ElN/aynp3/06JGZM2fKv9LR0bGzs7WxsVm/fkNmZuauXbvu3r2r+KG8cMHz8ePHKIouWLDgyJHD8sknn8+3sLAYMWLksmXLnj17dvToUQcHB/k4f/ny5bt374IguHTp0kOH/pJ732hra5ubmw8YYD9nzty4uNjjx084OTn379+Px+N1796dxWLRCaT09PStrKyad8cYDMaMGdOjoqLo12/p0iWrVq1SkOCpOjKZjMlkHjly/tPrRQAAFHlJREFUuHpCQicnx379+i5fvvzu3Xvx8fHXr19fvXo1/ZVEItm/f396ejoMwytWrNixY7v8ZhoYGHTr1m3ixIkLFix8+PAhl8utseDNysravXt3ZWWlubnZ9evevXv3ln+lr69vb2+vp6fr7n46IiLi1Cn3/fv31SlwVVXVjh077t+/T1GAo6PjiRMn6M2BJmFkZOTk5Hjz5q3o6OgpU6Zs2rRp8uTJjTnvAoKgVCrV0NA4e9Zj+PC/wwnw+fwFCxb06NFjypSpeXl5ly5dIklywYKFx48fk8+wdHV1+/bty+Fwjh07lpGRcfXq1QMHDjRVbAAAnjwJoRN+Dx8+3NPzQnX9aGJi4uTkuGnT5suXL9++fXvwYIeVK1fW2Uib+ynA5/MPHz5kY9OTJMnAwMDp02fY2fVeuXJVUFDQly9fZLI6prgREa+Cg58wGMxFixZWVzFyXF1d16xZw2ZzXr6MeP78hYLeBQLBuXPnKIoaNGjQoUN/1V7fWlpabN++nc/n5+bm+fj40B+WlpZeu+aNYVj37t03bdpY28HPyspqyxY3KytrNTW1V68i5J9XWxW26JjqsmXL1q5diyBIamrq9u077Ox6jxs3/vLly4mJieXl5QoqymSyoUOH1s55qqGhsXXrNhaLhWHY+/cf5J8nJr4PDHxEUZSTk/Pvv/9WW1+bm5u7u7sbGxvXyIgGAMDVq1dTU1OZTOauXb9VVzE0TCbTzc3N3t7ezMyc1pg1CtBK4M8/954/f4EkSReXCefOnW3eTjOKovv37x8xYgRJktHRMYsXL+nVy3bu3HkPHjxITU2tboupAZ3l+qef1slVjBxbW9tNmzaSJIlhmLq6+q+/bqu9iPvlly10ai0fH9+mrotp7t+/JxAIdHR09u79s/YUjMvl7t6929TUlCAIPz+/+hpp0zIAAAA9e/b08/PbssXNyspKLBbHx8d7eJwZN2782LHjFi5cGBz8pIauCQkJkUql+vr6s2bNqq9NJydHPl+boqjXr18r6DouLr68vBwEQRcXl/omnAMG9HdwGESSRETEq9LSUgAAPn78GBMTgyDImDFj6rMxT5gw4f79+48ePZo+fXqDd6CpMJnMPXv2nD9/fujQoTweLzU19eHDgIULF44c6Tht2vQjR47KN7OqQ1EUk8mcONGlzjbbtTMxNzcnSbKgoFB+w6Ojo0tLS1EUnTBhXH2bR927dxszZow8nTONWCyOi4vHcdza2srBYVCdFfX19S9fvvTw4cOzZz1q6HcQBBEEPnfu/IkTJ6RS6ZAhg0+ePGFoaNjgnamPDh06eHld3rNnd8+ePUmSfPfu3bVrVydNmuTsPHrevHl+fn516hqSJLW1tXv3rmmoorGzs9PR0ZFKpcOGDTM2Nq5dgM/nW1l1AUFQLBaLRKKmyvzx48cHD/wBAJg82bW+FF26ujqTJ08GACAtLT06OrrOMm0rpr+xsLDYs2ePm5tbQsLbK1eufv2a9enTp6SkD0lJSQ8e+C9btmzv3j/luwOfPqXQeVRTU1NLSkpqj6IQBBUWFgIAAILgx4/JCvqNjo6uqKigDRYvXryo8arQLVAUVVlZBcNIUVEh/Sx++vSZoigOh9OtW71mSxaL1bGjZTNuRSPh8bizZs2cNMmlqKjY29s7Kio6Ozv7/fv3wcFBz549u3btqqenZ69eNYNGMxiM2h/ScLnczp07JyTEy2QYvUtCUVRgYCAIgmZmHYYOHapAmFGjRnl6elb/pLy8PCUlBQCADh06KDBM1pfmGYbh69dvPHnyRCKRDB8+/MqVKy1RMTSGhoZbtmxZs2ZNSsqnq1evfvr0KS0tLTX1c3p6akDAw8mTXU+ePFnDpYAkKR6PZ2BQt/z0cUeSJIyMjOrb8KIXkhRFKZgx1Udubm5OTg7tsB4ZGSkW12HsR1GUwWDAMFxYWBgXF08nDq9Bm5b5HxAEaWhoDBkyeMiQwSRJxsfHP3r06OrVq+npGceOHeNyOb///jtdsry8AobhkpKSyZOn1BcGjN4uJQi8slLRGFJYWIBhGI/H27x5c52bXHLZKIoSiapojUZP71EU1dFR5qm2ZsBmc0xNTbdu3QoAQEFBwZMnIdeve4eGPk1MfL98+Qp/f399/ZpLjPrsEfLQHCAI0lZJgiAyMzNJktTX16+9ZV4dHR0+h8Ohd81oaA8aAADU1NSbemQMBEGZTHb79h2Koqytrc+e9Wi5iqGhXXV697br3dsOAICkpKSgoOArV658+PDB2/s6DMOenp7/NmBTQP137J9nr7Gx6JqKVCql90/Pnz/v7n6qPlMxPeLKZJhYXFVngTYtUzcQBNnZ2dnZ2Tk7j5ozZ056evqtW7fnz19AOxegKEKSJIvFcnBwUOyVhOP4gAEDFBRgMpm0BnFwcODxeAoeF5IkdXR06FUVPXBRFCWTYc28QhWgr68/Z87siRNd1qxZc+OGT3x8fGDgw9pb2vVBUVQNaxEIQmpqagAAYJgMwzAFTnQ4juM4Xv1thCCIvks4TtC+Kk26FgiCNDU1BIJSgUAQGxtrYVFvpqCWYG1tbW1tPXbsmIULF7158+bBA//ExPc9e/ZQRV/NgD7QRKta2vhSX0mKoiiK6tKlS53ftmkZgKIoBdb+Pn16T506dd++ffn5+R8/JtNaht471NHR8fX1aaEHvaVlRw6Hg2HYn3/+OWCAfSNrGRoaUBQlkUizs7Nb0nvzUHzHeDzezz///PRpWG5uro+Pb+O1TG1gGOrVq1d0dHRmZmZUVJSDg0N9JdPT02usCDgcjomJSWZmpkBQUllZ2aSfiXaJXLNmzcOHgVFRUWvXrkNRdNKkSc2+EMV3rFOnTrNnz46NjcUwLD4+7vvRMjwelyAIqVRK+z00u5026y9w+/adoUOHOTk5P3r0uM4CpqbtaFO/3GjSq5cNRVGlpaVRUXWbuwAAyM/Pj4+Pj4+PV3wusV+/vmpqPJIk/f396ysjFArppjIzM+nJTqdOnbhcrkQijoqKqm/6k5ub6+19/eLFSy9ehCsQoBkkJSVNmTJ12LDhbm5b6izQo0cPLS1NiqIkEkmdBRrPuHFjYRjOzc198iSkvjIEQdy+faeGYUJDQ71Tp44AQH38+FGBLvb3D7h48dL16zfKyytqtGlra3vhwvmOHTsWFxevWbP2/v3mR4x+9OiRk5Pz8OEjzp49V2cBU1NTekqLYXW77X0TOnbsOGDAQByXPXv2rPpqtDoURX348CE+Pj4l5VN97UCEVPr/6F/dPyH1/PmzJ0+ePH0aWuc9io2NBQBAV1dXHspgzJgxJiYmxcXFnp4X6jTdV1ZWbt7s5ujoNGbMmE+fPiv4Ia2trTt16kQQhL+//+fPdZc8f/6Co6PTyJGOAQEB9JBoaWk5atQogsAfPw6KjIyss9aFCxfmzJmzePEiWn4a+Yhap2rCMKy8vLysrKyqqu4FNo2amtrbt2+fPQu7ceNGZmZm7QKPHj3Ky8sHAKCRrs8K6NSpk6WlBQzD169ff/v2bZ1lrl27Fh4eXsMxGoaRoUOHcTjcrKysy5e96qwYHx+/dOnSxYsXHT58mMmsuRyTyWRdu3Y9fvyYkZFRfn7++vXrnzx5UqOMWCym75hi2yqfrxseHh4W9vTJk+A6C8TFxREEgSCIAnN+6/N/7Z1rUFNXHsDPzU1u7k2CaJSCUdFCCUokUJQwPILBnU1I1YYVbDsixQ9tE6rVli0PHwja0qhTq8OO2O3aKSu608YstLpV5GUDBBl8xFUI4CLP2iJLnJpu3iR3P8RJMxAf1WZap+f3KXPuOef+c+bmn3v+r/PMM8/IZGtQlNrY2NTU5PvX0dHRIZNlrFz5h/fff+9+81AXvfBLlqv5LUM6nQG+Yi75fD6XGzk0NPTJJ3/j8/nZ2RsolHs/RbvdfurU6ZqaWgRBYmJiPNtOLpcrl8v37NlTW/tVSMjcwsICDofjmdBoNH788V/VarXVasnN3bhsWdwDpKJSqUrl3lWrVvX09Gzd+nZ5efnzz8d6rtpstvr6+n379t25c2fp0mhPnj6GYRs35jY1NY2Pj8vliqqqz7wdjSQJVCrVkSMfu61L3u52Ov1eVN7g4KDbj+MtjEqlKigodDqdhw8fXrfuvmcKh4aGrl69uqKiYmJioqxs90cffeQdMN3b23vo0CGDwRAUFOT2cT4Jzz333BtvyAsLC4eHh19//Y0PP/wwKSnRo1DMZvOxY9WlpWU0Gm26p+/ll1+qqfnn6dP/Onr0aFjYszk5Od6hgz09vSUluwwGA4sVsHPnzukWYrciTk9PP3TooFyucJduOHnyZFzcTz6y/Pz8mppagiC+/LI2NjYW3IeoqCV8Pl+n0507V79nz3vbt2+nUu+Z81wuV13duePHjzudzsjISD7/t7JdcrN+/frPP/9Cp9Pl5/8ZRVGJROJtHevs7CwoKBwcHGSxWK+88oqnvb6+obKyUiwWKxQKCgWh/vET30k6vx+4XO7u3bvlcrnJZNqyZatGo4mO5rNYzB9//N/Vq7qvvjp19+7dhQsX7ty5w/vfcuvWLTdv9ldV/b2iouLChQtr1qzhcOYiCMVgMDQ3Nzc2Nk5OOpOSkrdv3/7QnLqEBEFpaWlJScnZs2f0en1WVlZkZCSVSrNYTJcuXaqt/dJoNM6ZM6e8/D3vTML09PTS0l1FRcXd3d1r12auW7eOy42g0TCTyXT16lW1Wm00GufPn79//z5vL8/s2ewFCxZ0dXXV1dXl5ORERUWRJODzo91GB51ONzb2fVhYOI8X9WCZ8/PzOzo6Ojs7T5w4MTg4KBaLg4KCnM7JW7e+q6mp0ev1BEFs2bIlPPwXcKUrFHKdTnf8+HGdTpeVlSWTvbhkyRIqlWo2m7Xa9jNnznA4nLw8eWXlkSmbRzqdrlQqb94c6O7ufued/Pr6BpFINGPGjMnJyW+/Hf3iC1Vvby+GYQqFYvXq1Q8QIDMzc2xsrKioeGRkJDs7u7r6mDvGb2RkpLOzc3z8dkZGRlTUg1YsIIClVH6wYUPO7du3lUqlXq8XCAQzZgRYLJaenl6VSmUwGIKDg8vLyx87m99PzJs3b+/evXl5eTdv9ufkvJqRIRMIBATBcDjsw8PDJ078Y2RkhMViFRcXS6VS95CBgYFNmzb19/c3NDRwOJyMDNk94zBErVYvX74cw+gAACqVhuMElUoDANDpuFT6wsWLF6cPMRqNxcXb5s7lAAAoFJTBYDKZLPeowMDA7OwNg4ND3v0dDkdycgoAIDJysbuAgDdVVVU83lIEoSAIguMEk8lyC0Oj0VJTV7S0tEwXwOl0fvZZ1dKl0RSKu8rZT6NwHBeJ0tra2qaPam1tjYrieddDe+mll0mSHB4eDg1diKLUoqLiR1mxGzduvPpq7syZswAACEKh03EMo7u90RER3MOHD9vtdu/+RUXFAAAcJ7q79T4ntFqt7gqYYrHEZDJ5X/rhhx927SoNDg4BAAEAodNxDMMRhAIAiI8XaLVarbYdxwkAQGlp2ZRpu7q6s7LW0ek4AIBGw5hMFkEw3C6nhQsXHThwYIqcR49+iiAUFKWq1WpPo8vlOnDggDu4dtGiRRpNC0mSjY1NbPZsGg2rrq5+lBU7f/68SJRGEAwAAIpScZyg0TD358TEpMbGxin933xzEwBg/vwF165d8znhlStXOJx5AIC3337nfjfdvHkzAIDJZPX393saX3vtdQAAhzOvr6/P03jw4EH3A3/27Nkpk7S0tIrFEvejhWF09xoiCIIglIiIiMrKIw6Hw9O5r68vLCwcQSg4TqhUJ0mShD6me2RmZgoEggsXOq5d+7dW23737t2ZM2eKRCtiY2OFQqHPfMKAgACl8gOZTHb58qWmpqZLly6bzea4uDiJRBIfvzwlZWrBYAqFkpOTk5SU5KmK4k1ubq5QKNRqta2tbe3t2u+++z48PHzlyrTk5OSUlBSfZa4pFMrGjblJSYkdHR3Nzee1Wu34+PjixYtTU1OTk5OEQqHPcPiUlBS1Wq3T6UZHR41Go8vlcr/qDw8P37p1i81my2QvPsqKRUREfPrp0W++0fT09Gg0mqGhISqVyuPxUlOFCQkJ052aaWkiBEEwDJszx3fFHBRF165d++yzYTweb5opN3D37jKJRNLerj116rRerw8JCUlIEIhEohUrRKGhC4aGhgoKCiwWy3Q/FI8XVV19rKGh/vLlK3V15wYGBphMZlxcnFSaHh8fHxMTM6V/TEzMtm3bEATx/goIgmzevJnNZvf13XA6nf39/0lJSdbru+/cMaSlrZTJfEczT0EkEsXExGg0LV1d1zWalomJCRaLlZyctGzZcqEwOSRkakiORCJmMpmzZ88OCvIdFRUcHPLWW28ZDIYHhCyKxWImk4XjuHdyhlQqZbPZs2bNYrPZnsb4+Ph33y0kCHx6KVWhMOXkSVVzc/PFixe//vrM6OhoYGCgQCCQSMQJCQlT3uO4XO7+/fsqKv4ilUqzsjKB/+J5nl5IkrRarZOTLhoNffRoLrvdbjabXS7Xk58+4XQ6zWaz3W6n0+kMBvGIRVgdDofFYrHb7ThOMBjEYxyQoFTu3bFjR0bGn2pq1D93rMPhsNnsCILgOP0Jq/A9FIvFYrFYqFQak8n4ufcym81WqxVFUYJgYE9W3NpkMkmlUq22vaystKSk5OcOt1qtDsckiqIEgT9Fx4SRJGkymWw2O4qiTCaTRvP9mkKSpM1mwzDM/RxCLQMBAACSJFesELW2tqpUqgfYfSEexsZuR0dHMxiM9natzxwiiAcYLwMBAIDr16/r9frExMS0NNGvLcvTQVtb28TEf1etWgVVzEOBdhnIPdavX5+aKnyM4im/T2w2m0KRl5en+LUFeQqAOyYIAA8LgYdM5zFyo363QC0DgUD8C1TGEAjEv0AtA4FA/AvUMhAIxL9ALQOBQPwL1DIQCMS/QC0DgUD8C9QyEAjEv0AtA4FA/AvUMhAIxL9ALQOBQPzL/wEqMin2SY3wDAAAAABJRU5ErkJggg==" alt="Z Square Logo" style="max-width:100%;height:auto;border-radius:8px;"></div>
+  <div class="header-text">
+    <h1 id="pollTitle">Help Us Stock Your Vending Machine!</h1>
+    <p class="subtitle" id="pollSubtitle">We want to fill the vending machine with the snacks and drinks YOU actually want. Browse the products below and check the ones you'd like to see stocked.</p>
+    <div class="how-it-works">
+      <ol>
+        <li><strong>Browse</strong> &mdash; switch between Beverages and Snacks tabs</li>
+        <li><strong>Pick</strong> &mdash; check up to 50 products you want available</li>
+        <li><strong>Submit</strong> &mdash; hit the button at the bottom and you're done!</li>
+      </ol>
+    </div>
+  </div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="locationField" style="background:white; border-radius:8px; padding:16px 18px; border:2px solid #c0392b; margin-bottom:14px;">
+    <label style="font-size:15px; font-weight:700; color:#333; display:block; margin-bottom:6px;">Your Location / Company Name <span style="color:#c0392b;">*</span></label>
+    <p style="font-size:12px; color:#888; margin-bottom:8px;">Please enter the name of your workplace or location so we can tailor your vending machine.</p>
+    <input type="text" id="locationInput" placeholder="e.g. ABC Corp - Building 2, Main St Office..." style="width:100%; padding:10px 12px; font-size:14px; font-family:inherit; border:1px solid #ddd; border-radius:6px; box-sizing:border-box;">
+  </div>
+
+  <div class="selection-counter" id="counterBar">
+    <span class="counter-text">Selected: <strong id="countNum">0</strong> / <span id="maxLabel">5</span></span>
+    <span class="counter-badge" id="counterBadge">Pick 1 to 5</span>
+  </div>
+
+  <p id="imgDisclaimer" style="font-size:13px;color:#666;margin-bottom:12px;text-align:center;"><strong><em><u>Disclaimer:</u></em></strong> <em>Product images are sourced from a national open repository and may not exactly match the item offered. Images are for reference only.</em></p>
+
+  <div id="pollProducts"></div>
+
+  <div id="otherWriteIn" style="display:none; margin-top:16px;">
+    <div style="background:white; border-radius:8px; padding:16px 18px; border:1px solid #e0e0e0;">
+      <label style="font-size:14px; font-weight:600; color:#444; display:block; margin-bottom:4px;">Don't see something you want? Suggest it below:</label>
+      <p style="font-size:12px; color:#888; margin-bottom:8px;">Include the product name, size, flavor, etc.</p>
+      <textarea id="otherInput" rows="3" placeholder="e.g. Takis Fuego 4 oz, Bai Coconut Water 18 oz..." style="width:100%; padding:10px 12px; font-size:14px; font-family:inherit; border:1px solid #ddd; border-radius:6px; resize:vertical; box-sizing:border-box;"></textarea>
+    </div>
+  </div>
+
+  <div class="submit-area" id="submitArea">
+    <button class="submit-btn" id="submitBtn" disabled onclick="submitPoll()">Submit My Picks</button>
+    <p class="submit-hint" id="submitHint">You must select at least 1 product</p>
+    <p class="submit-error" id="submitError"></p>
+  </div>
+
+  <div class="thank-you" id="thankYou">
+    <div class="checkmark">&#10003;</div>
+    <h2>Thank You!</h2>
+    <p>Your selections have been recorded! Thank you for helping us stock your vending machine.</p>
+  </div>
+
+  <p class="refresh-note" id="refreshNote">All 216 products are shown. Use the admin panel (gear icon) to adjust settings.</p>
+</div>
+
+<script>
+var ALL_PRODUCTS = [{"category": "Beverage", "group": "Coffee", "product": "Black Rifle Espresso w/ cream 11 oz", "img": "https://images.openfoodfacts.org/images/products/081/001/926/3231/front_en.37.200.jpg"}, {"category": "Beverage", "group": "Coffee", "product": "Black Rifle Mocha Espresso 11 oz", "img": "https://images.openfoodfacts.org/images/products/996/153/207/0071/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Coffee", "product": "Starbucks Espresso & Cream 6.5 oz", "img": "https://images.openfoodfacts.org/images/products/761/328/741/7817/front_fr.138.200.jpg"}, {"category": "Beverage", "group": "Coffee", "product": "Starbucks Frappuccino Mocha  9.5 oz", "img": "https://images.openfoodfacts.org/images/products/000/000/126/4904/front_en.114.200.jpg"}, {"category": "Beverage", "group": "Coffee", "product": "Starbucks Frappuccino Vanilla  9.5 oz", "img": "https://images.openfoodfacts.org/images/products/571/195/316/1735/front_fr.3.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Alani 12 oz", "img": "https://images.openfoodfacts.org/images/products/085/064/500/8363/front_en.76.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "C4 Performance 16 oz", "img": "https://images.openfoodfacts.org/images/products/084/259/510/6596/front_en.23.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Celsius Sparkling Core 12 oz", "img": "https://images.openfoodfacts.org/images/products/088/939/200/0313/front_en.114.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Celsius Sparkling Vibe 12 oz", "img": "https://images.openfoodfacts.org/images/products/088/939/200/0313/front_en.114.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Monster- Original 16 oz", "img": "https://images.openfoodfacts.org/images/products/506/033/563/5228/front_de.168.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Monster Zero Ultra 16 oz White", "img": "https://images.openfoodfacts.org/images/products/709/004/248/1625/front_nb.3.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Monster- Original 12 oz", "img": "https://images.openfoodfacts.org/images/products/333/697/210/9074/front_fr.3.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Monster Zero Ultra 12 oz White", "img": "https://images.openfoodfacts.org/images/products/709/004/248/1625/front_nb.3.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "NOS High performance 16 oz", "img": "https://images.openfoodfacts.org/images/products/081/515/402/0008/front_en.14.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Red Bull Energy 12 oz", "img": "https://images.openfoodfacts.org/images/products/000/009/016/2602/front_en.134.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Red Bull Energy 8.4 oz", "img": "https://images.openfoodfacts.org/images/products/900/249/010/0070/front_en.245.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Red Bull Sugar Free 12 oz", "img": "https://images.openfoodfacts.org/images/products/900/249/010/0070/front_en.245.200.jpg"}, {"category": "Beverage", "group": "Energy Drink", "product": "Red Bull Sugar Free 8.4 oz", "img": "https://images.openfoodfacts.org/images/products/000/009/016/2800/front_en.158.200.jpg"}, {"category": "Beverage", "group": "Healthy Energy", "product": "Chobani Greek Yogurt 4.5 oz", "img": "https://images.openfoodfacts.org/images/products/089/470/001/0137/front_en.761.200.jpg"}, {"category": "Beverage", "group": "Healthy Energy", "product": "Yopliat Flavored Yogurt 6 oz", "img": ""}, {"category": "Beverage", "group": "Iced Tea", "product": "Arizona Arnold Palmer 16 oz", "img": "https://images.openfoodfacts.org/images/products/061/300/873/0444/front_en.8.200.jpg"}, {"category": "Beverage", "group": "Iced Tea", "product": "Arizona Green Tea 16 oz", "img": "https://images.openfoodfacts.org/images/products/061/300/872/4221/front_en.47.200.jpg"}, {"category": "Beverage", "group": "Iced Tea", "product": "Arizona Peach Tea 16 oz", "img": "https://images.openfoodfacts.org/images/products/061/300/873/0710/front_fr.109.200.jpg"}, {"category": "Beverage", "group": "Iced Tea", "product": "Lipton Diet Green Tea Citrus16.9 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/001/2785/front_en.4.200.jpg"}, {"category": "Beverage", "group": "Iced Tea", "product": "Lipton Green Citrus 12 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/001/9265/front_en.45.200.jpg"}, {"category": "Beverage", "group": "Iced Tea", "product": "Lipton Half and Lemonade 16.9 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/011/2454/front_en.16.200.jpg"}, {"category": "Beverage", "group": "Iced Tea", "product": "Lipton Peach  16.9 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/001/7001/front_en.5.200.jpg"}, {"category": "Beverage", "group": "Iced Tea", "product": "Pure Leaf Extra Swee16.9 oz", "img": ""}, {"category": "Beverage", "group": "Iced Tea", "product": "Pure Leaf Real Brewed Tea Sweet Tea 16.9", "img": ""}, {"category": "Beverage", "group": "Iced Tea", "product": "Pure Leaf Unsweetened Black Tea 16.9 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/028/6209/front_en.41.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Apple and Eve Apple 10 oz", "img": "https://images.openfoodfacts.org/images/products/007/630/159/0052/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Apple and Eve Lemonade 10 oz", "img": "https://images.openfoodfacts.org/images/products/007/630/100/1756/front_en.8.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Apple and Eve Orange 10 oz", "img": ""}, {"category": "Beverage", "group": "Juice", "product": "Arizona Juice Cocktail 20 oz", "img": "https://images.openfoodfacts.org/images/products/061/300/873/5432/front_en.23.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Langer Orange Juice 15.5 oz", "img": "https://images.openfoodfacts.org/images/products/004/175/500/2024/front_en.7.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Jumex Mango Juice 15.5 oz", "img": "https://images.openfoodfacts.org/images/products/750/101/310/5773/front_es.3.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Nature's Twist Lemonade 16.9 oz", "img": ""}, {"category": "Beverage", "group": "Juice", "product": "Ocean Spary  Juice 10 oz mix", "img": "https://images.openfoodfacts.org/images/products/003/120/002/1083/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Ocean Spray Cranberry 15.5 oz", "img": "https://images.openfoodfacts.org/images/products/120/010/101/7955/front_fr.43.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Ocean Spray Cran Lemonade 15.5 oz", "img": ""}, {"category": "Beverage", "group": "Juice", "product": "Snapple Assorted Fruit 16 oz", "img": "https://images.openfoodfacts.org/images/products/007/618/300/3107/front_en.50.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Twist Sugar Free Lemonade 16.9 oz", "img": "https://images.openfoodfacts.org/images/products/001/254/601/1112/front_en.30.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Welch's Fruit Juice 10 oz", "img": "https://images.openfoodfacts.org/images/products/004/180/020/7503/front_en.20.200.jpg"}, {"category": "Beverage", "group": "Juice", "product": "Ocean Spray Fruit Juice 10 oz", "img": "https://images.openfoodfacts.org/images/products/003/120/045/2009/front_en.10.200.jpg"}, {"category": "Beverage", "group": "Protein Shake", "product": "Premier Protien Café Latte 11 oz", "img": "https://images.openfoodfacts.org/images/products/053/805/375/7362/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Protein Shake", "product": "Premier Protien Chocolate 11 oz", "img": "https://images.openfoodfacts.org/images/products/064/384/371/7157/front_en.144.200.jpg"}, {"category": "Beverage", "group": "Protein Shake", "product": "Premier Protien Strawberries & Cream 11 oz", "img": "https://images.openfoodfacts.org/images/products/064/384/371/7157/front_en.144.200.jpg"}, {"category": "Beverage", "group": "Protein Shake", "product": "Premier Protien Vanilla 11 oz", "img": "https://images.openfoodfacts.org/images/products/064/384/371/7041/front_en.36.200.jpg"}, {"category": "Beverage", "group": "Protein Shake", "product": "Muscle Milk Vanilla 11 oz", "img": "https://images.openfoodfacts.org/images/products/066/072/650/3164/front_en.4.200.jpg"}, {"category": "Beverage", "group": "Protein Shake", "product": "Muscle Milk Chocolate 11 oz", "img": "https://images.openfoodfacts.org/images/products/087/606/300/2141/front_en.4.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "7 UP Lemon Lime Soda 12 oz", "img": "https://images.openfoodfacts.org/images/products/007/800/000/1624/front_en.16.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "A&W Root Beer 12 oz", "img": "https://images.openfoodfacts.org/images/products/000/000/781/8707/front_en.64.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Big Red 12 oz", "img": ""}, {"category": "Beverage", "group": "Soda", "product": "Canada Dry- Ginger Ale 12 oz", "img": "https://images.openfoodfacts.org/images/products/312/448/019/7344/front_fr.41.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Coca Cola 12 oz", "img": ""}, {"category": "Beverage", "group": "Soda", "product": "Coke Diet 12 oz", "img": "https://images.openfoodfacts.org/images/products/000/000/496/5802/front_en.95.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Coke Zero Sugar 12 oz", "img": "https://images.openfoodfacts.org/images/products/544/900/021/4799/front_en.363.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Dr Pepper 12 oz", "img": "https://images.openfoodfacts.org/images/products/312/448/019/7368/front_nl.21.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Dr Pepper Diet 12 oz", "img": "https://images.openfoodfacts.org/images/products/007/800/008/3408/front_en.77.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Dr Pepper Strawberries 12 oz", "img": "https://images.openfoodfacts.org/images/products/007/800/003/7692/front_en.25.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Dr Pepper Zero 12 oz", "img": "https://images.openfoodfacts.org/images/products/007/800/003/5476/front_en.106.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Dr. Pepper Cherry 12 oz", "img": ""}, {"category": "Beverage", "group": "Soda", "product": "Fanta Orange 12 oz", "img": "https://images.openfoodfacts.org/images/products/544/900/005/2926/front_en.83.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Fanta Pineapple 12 oz", "img": "https://images.openfoodfacts.org/images/products/004/900/001/4273/front_fr.44.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Fanta Strawberry 12 oz", "img": "https://images.openfoodfacts.org/images/products/004/900/001/4266/front_en.48.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Jarritos Soda 17.7 oz mix", "img": "https://images.openfoodfacts.org/images/products/009/047/800/0787/front_fr.13.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Mountain Dew 12 oz", "img": "https://images.openfoodfacts.org/images/products/890/208/036/4060/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Mountain Dew Diet 12 oz", "img": "https://images.openfoodfacts.org/images/products/000/000/121/6606/front_en.20.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Mountain Dew Frost Bite 12 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/020/6191/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Mountain Dew Spark 12 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/021/1799/front_en.15.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Mountain Dew Voltage 12 oz", "img": "https://images.openfoodfacts.org/images/products/001/200/003/0987/front_en.11.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Mountain Dew Watermelon 12 oz", "img": "https://images.openfoodfacts.org/images/products/426/051/718/1081/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Pepsi 12 oz", "img": "https://images.openfoodfacts.org/images/products/611/125/242/1582/front_ar.34.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Pepsi Diet 12 oz", "img": "https://images.openfoodfacts.org/images/products/000/000/128/0504/front_en.53.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Pepsi Zero 12 oz", "img": "https://images.openfoodfacts.org/images/products/350/211/000/9357/front_en.101.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Sprite 12 oz", "img": "https://images.openfoodfacts.org/images/products/544/900/001/5105/front_fr.4.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Sunkist Grape 12 oz", "img": "https://images.openfoodfacts.org/images/products/007/239/232/4040/front_en.24.200.jpg"}, {"category": "Beverage", "group": "Soda", "product": "Sunkist Orange 12 oz", "img": "https://images.openfoodfacts.org/images/products/007/800/011/3402/front_en.14.200.jpg"}, {"category": "Beverage", "group": "Sports Drink", "product": "Body Armor 20 oz", "img": ""}, {"category": "Beverage", "group": "Sports Drink", "product": "Body Armor Flash IV 20 oz", "img": "https://images.openfoodfacts.org/images/products/081/011/383/0582/front_en.31.200.jpg"}, {"category": "Beverage", "group": "Sports Drink", "product": "Gatorade Frost Variety 20 oz", "img": "https://images.openfoodfacts.org/images/products/005/200/013/5190/front_en.19.200.jpg"}, {"category": "Beverage", "group": "Sports Drink", "product": "Gatorade Mix (RYO) 20 oz", "img": ""}, {"category": "Beverage", "group": "Sports Drink", "product": "Gatorade Zero 20 oz Mix", "img": "https://images.openfoodfacts.org/images/products/005/200/004/3181/front_en.16.200.jpg"}, {"category": "Beverage", "group": "Sports Drink", "product": "Powerade 20 oz Mix", "img": "https://images.openfoodfacts.org/images/products/789/490/050/4002/front_en.35.200.jpg"}, {"category": "Beverage", "group": "Sports Drink", "product": "Powerade Zero 20 oz Mix", "img": "https://images.openfoodfacts.org/images/products/000/009/037/0175/front_fr.8.200.jpg"}, {"category": "Beverage", "group": "Water", "product": "Fiji Natural Artesian 16.9 oz", "img": "https://images.openfoodfacts.org/images/products/063/256/500/0029/front_en.49.200.jpg"}, {"category": "Beverage", "group": "Water", "product": "Ozarka 100% Natural Spring 16.9 oz", "img": "https://images.openfoodfacts.org/images/products/002/242/200/0017/front_en.3.200.jpg"}, {"category": "Beverage", "group": "Water", "product": "Propel Zero 16.9 oz", "img": "https://images.openfoodfacts.org/images/products/005/200/000/1730/front_en.27.200.jpg"}, {"category": "Beverage", "group": "Water", "product": "Pure Life Purified 16.9 oz", "img": "https://images.openfoodfacts.org/images/products/000/000/682/7465/front_en.71.200.jpg"}, {"category": "Beverage", "group": "Water", "product": "Kirkland ICE Flavored Sparkling water 17 oz", "img": "https://images.openfoodfacts.org/images/products/009/661/928/1954/front_en.59.200.jpg"}, {"category": "Beverage", "group": "Water", "product": "Topo Chico Twist of Lime Sparkling  16.9 oz", "img": "https://images.openfoodfacts.org/images/products/002/113/601/0541/front_en.15.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "3 Musketeers 1.92 oz", "img": "https://images.openfoodfacts.org/images/products/004/000/050/5310/front_en.8.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Butterfinger 1.9 oz", "img": "https://images.openfoodfacts.org/images/products/009/990/010/0873/front_en.55.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Extra Gum 0.08 oz", "img": "https://images.openfoodfacts.org/images/products/400/990/054/4078/front_de.16.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Fruit by the foot 0.75 oz", "img": "https://images.openfoodfacts.org/images/products/006/563/317/9127/front_en.26.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Hershey Bar 1.55 oz", "img": "https://images.openfoodfacts.org/images/products/000/000/342/4005/front_en.83.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Kinder Bueno Hazelnut  1.5 oz", "img": "https://images.openfoodfacts.org/images/products/006/202/000/0682/front_en.31.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Kit Kat 1.5 oz", "img": "https://images.openfoodfacts.org/images/products/000/004/005/2403/front_es.280.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Lucas Swinkles Salsaghetti", "img": ""}, {"category": "Snacks", "group": "Candy", "product": "Lucas Swinkles Spicy Chunks", "img": "https://images.openfoodfacts.org/images/products/750/222/681/8948/front_en.4.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "M&M'S Milk Chocolate 1.69 oz", "img": ""}, {"category": "Snacks", "group": "Candy", "product": "M&M's- Peanut 1.74 oz", "img": "https://images.openfoodfacts.org/images/products/500/015/949/2737/front_en.89.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Mars Chocolate 1.85 oz", "img": "https://images.openfoodfacts.org/images/products/500/015/949/2737/front_en.89.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Nerds Gummy Clusters Box 3 oz", "img": "https://images.openfoodfacts.org/images/products/004/142/004/8548/front_en.56.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Nutella Breadsticks 1.8 oz", "img": "https://images.openfoodfacts.org/images/products/000/980/080/0056/front_en.141.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "PAYDAY Peanut Caramel 1.85 oz", "img": "https://images.openfoodfacts.org/images/products/001/070/080/7229/front_en.47.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Reese's Peanut Butter Cups 1.5 oz.", "img": "https://images.openfoodfacts.org/images/products/003/400/047/0693/front_en.25.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Skittles  2.17 oz", "img": "https://images.openfoodfacts.org/images/products/500/015/937/6655/front_en.69.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Skittles Gummies Sour Gummy 1.05 oz", "img": "https://images.openfoodfacts.org/images/products/002/200/028/5942/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Snickers 1.86 oz", "img": "https://images.openfoodfacts.org/images/products/590/095/131/1505/front_en.198.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Sour Patch Kids 2 oz", "img": "https://images.openfoodfacts.org/images/products/762/221/044/2796/front_fr.3.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Sour Patch Watermelon 2 oz", "img": ""}, {"category": "Snacks", "group": "Candy", "product": "Starburst 2.16 oz", "img": "https://images.openfoodfacts.org/images/products/400/990/054/6249/front_en.33.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Trident  Chewing gum 0.06 oz", "img": "https://images.openfoodfacts.org/images/products/762/221/062/0620/front_fr.3.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Trolli Sour Bursting Crawlers", "img": "https://images.openfoodfacts.org/images/products/400/051/236/4764/front_fr.56.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Twix 1.79 oz", "img": "https://images.openfoodfacts.org/images/products/590/095/131/3592/front_en.418.200.jpg"}, {"category": "Snacks", "group": "Candy", "product": "Welch's fruit Snack 2.25 oz", "img": "https://images.openfoodfacts.org/images/products/003/485/600/8187/front_en.96.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Act II- Popcorn 2.75 oz", "img": "https://images.openfoodfacts.org/images/products/890/151/254/0102/front_en.17.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "BAKED Lays / Cheetos 1.5 oz", "img": "https://images.openfoodfacts.org/images/products/871/039/816/0829/front_en.60.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Cheetos Flamin Hot 2 oz", "img": "https://images.openfoodfacts.org/images/products/622/103/149/0903/front_fr.3.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Cheez-It 1.5 oz", "img": "https://images.openfoodfacts.org/images/products/006/410/013/1552/front_fr.38.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Chester Fries 1.75 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/070/5691/front_en.41.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Doritos Cool Ranch  1.75 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/051/6310/front_en.29.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Doritos Dinamita 1.75 oz", "img": "https://images.openfoodfacts.org/images/products/750/047/801/8512/front_es.20.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Doritos Flamas 1.75 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/051/6570/front_en.30.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Doritos Flamin Hot Mix 1.75 oz", "img": "https://images.openfoodfacts.org/images/products/622/103/149/6530/front_fr.3.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Doritos Nacho Cheese  1.75 oz", "img": "https://images.openfoodfacts.org/images/products/316/893/017/4219/front_fr.3.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Doritos Sweet Chilli  1.75 oz", "img": "https://images.openfoodfacts.org/images/products/316/893/017/3199/front_fr.42.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Dot’s Pretzels 1 oz", "img": ""}, {"category": "Snacks", "group": "Chips", "product": "Frito Chili Cheese 2.0 oz", "img": ""}, {"category": "Snacks", "group": "Chips", "product": "Frito Honey BBQ 2.0 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/058/9277/front_en.28.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Funyuns 1.25 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/009/0841/front_en.81.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Funyuns Hot & Spicy 1.25 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/076/8535/front_en.7.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Goldfish 1.25 oz", "img": "https://images.openfoodfacts.org/images/products/001/410/007/5233/front_en.97.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Kettle Premuin Variety Chips", "img": "https://images.openfoodfacts.org/images/products/009/661/961/5162/front_en.75.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Lays BBQ 2.0 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/037/2183/front_en.15.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Lays Chile Limon 2.0 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/020/1261/front_en.23.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Lays Classic 2.0 oz", "img": "https://images.openfoodfacts.org/images/products/890/149/110/1837/front_en.14.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Miss Vickie's Jalepeno 1.5 oz", "img": "https://images.openfoodfacts.org/images/products/006/041/004/6678/front_fr.4.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Miss Vickie's Variety 1.5 oz", "img": ""}, {"category": "Snacks", "group": "Chips", "product": "Munchies Cheese Fix 1.75 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/031/4060/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Pop Corners Spicy Chips 1oz", "img": "https://images.openfoodfacts.org/images/products/081/060/702/0710/front_en.44.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Pringles Variety Pack Chips 1.4 oz", "img": ""}, {"category": "Snacks", "group": "Chips", "product": "Ruffles Sour Cream", "img": "https://images.openfoodfacts.org/images/products/002/840/051/6914/front_en.16.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Quaker's Rice Crisps 0.7-0.9 oz", "img": "https://images.openfoodfacts.org/images/products/003/000/016/9766/front_en.78.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Quest Tortilla Protien Chips 1.1 oz", "img": "https://images.openfoodfacts.org/images/products/088/884/901/0288/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Sabritas Chile Limon 2 oz", "img": "https://images.openfoodfacts.org/images/products/750/101/114/3753/front_en.5.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Sabritas Turbos Flamas to 2 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/032/1907/front_en.16.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "SkinnyPop Popcorn 0.65 oz", "img": "https://images.openfoodfacts.org/images/products/085/025/100/4940/front_en.51.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Snyder’s Mini Pretzels 1.5 oz", "img": ""}, {"category": "Snacks", "group": "Chips", "product": "SunChips Whole Grain 1.5 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/001/7404/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Chips", "product": "Takis Chips, 1 oz", "img": "https://images.openfoodfacts.org/images/products/841/260/002/8599/front_en.63.200.jpg"}, {"category": "Snacks", "group": "Cookies", "product": "Belvita- Blueberry 1.76 oz", "img": "https://images.openfoodfacts.org/images/products/004/400/002/8282/front_en.46.200.jpg"}, {"category": "Snacks", "group": "Cookies", "product": "Belvita- Brown Sugar/Cinnamon 1.78oz", "img": "https://images.openfoodfacts.org/images/products/004/400/003/1930/front_en.78.200.jpg"}, {"category": "Snacks", "group": "Cookies", "product": "Belvita- Dark Chocolate Creme 1.76 oz", "img": "https://images.openfoodfacts.org/images/products/004/400/004/3285/front_en.17.200.jpg"}, {"category": "Snacks", "group": "Cookies", "product": "Famous Amos CC Cookies 2 oz", "img": ""}, {"category": "Snacks", "group": "Cookies", "product": "Grandma's Cookies 2.5 oz", "img": "https://images.openfoodfacts.org/images/products/002/840/007/9167/front_en.20.200.jpg"}, {"category": "Snacks", "group": "Cookies", "product": "Nabisco - Chips Ohoy 1.0 oz", "img": "https://images.openfoodfacts.org/images/products/004/400/003/2197/front_en.50.200.jpg"}, {"category": "Snacks", "group": "Cookies", "product": "Nabisco- Oreo's 0.77 oz", "img": "https://images.openfoodfacts.org/images/products/759/001/115/1110/front_es.35.200.jpg"}, {"category": "Snacks", "group": "Cookies", "product": "Nutter Butter Peanut Butter  1.97 oz", "img": "https://images.openfoodfacts.org/images/products/004/400/002/0187/front_en.27.200.jpg"}, {"category": "Snacks", "group": "Jerky", "product": "Jack Link's 1.25 oz", "img": "https://images.openfoodfacts.org/images/products/425/109/740/5766/front_fr.52.200.jpg"}, {"category": "Snacks", "group": "Jerky", "product": "Jack Link's Beef Steaks 0.92 oz", "img": "https://images.openfoodfacts.org/images/products/425/109/740/5766/front_fr.52.200.jpg"}, {"category": "Snacks", "group": "Jerky", "product": "Pacific Gold Beef Jerky 1.25 oz", "img": ""}, {"category": "Snacks", "group": "Meals", "product": "El Monterey Burritos", "img": ""}, {"category": "Snacks", "group": "Meals", "product": "El Monterey Chimichangas", "img": "https://images.openfoodfacts.org/images/products/007/100/740/4498/front_en.44.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Hot Pockets Pepperoni Pizza  4.47 oz", "img": "https://images.openfoodfacts.org/images/products/004/369/507/1184/front_en.7.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Hot Pockets Ham & Cheese  4.47 oz", "img": "https://images.openfoodfacts.org/images/products/004/369/509/7023/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Jimmy Dean Sausage Egg Cheese Croissant 4.5 oz", "img": "https://images.openfoodfacts.org/images/products/007/790/034/7597/front_en.27.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Jimmy Dean Sausage Egg Cheese Biscuit 4.5 oz", "img": "https://images.openfoodfacts.org/images/products/007/790/050/1739/front_en.14.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Jimmy Dean Maple Pancake Sausage", "img": "https://images.openfoodfacts.org/images/products/007/790/033/5297/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Kraft- Macaroni & Cheese 2.05 oz Cups", "img": "https://images.openfoodfacts.org/images/products/002/100/005/3155/front_en.15.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Lunchable Cracker Stackers", "img": "https://images.openfoodfacts.org/images/products/004/470/010/3050/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Lunchable Pizza Kit 0.49 oz", "img": "https://images.openfoodfacts.org/images/products/004/470/036/1146/front_en.33.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Mark Member's Ham & Turkey Lunch 3.3 oz", "img": "https://images.openfoodfacts.org/images/products/019/396/851/0695/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Maruchan Chicken Ramen Noodles 3 oz", "img": "https://images.openfoodfacts.org/images/products/004/178/900/2113/front_en.197.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Maruchan Pork Ramen Noodles 3 oz", "img": "https://images.openfoodfacts.org/images/products/004/178/900/2137/front_en.8.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Maruchen Chicken Rice Bowl 3.76 oz", "img": "https://images.openfoodfacts.org/images/products/000/417/890/0231/front_en.3.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Maruchen Lime Chili with Shrimp 2.25 oz", "img": ""}, {"category": "Snacks", "group": "Meals", "product": "Maruchen Spicy Shrimp Noodle Soup 2.53 oz", "img": ""}, {"category": "Snacks", "group": "Meals", "product": "Member's Mark Chicken Sliders", "img": "https://images.openfoodfacts.org/images/products/007/874/219/6190/front_en.8.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Nissin Chow Mein Noodles Teriyaki Chicken 4 oz", "img": "https://images.openfoodfacts.org/images/products/007/066/208/7237/front_en.68.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Nissin Cup Noodles soup 2.5 oz", "img": "https://images.openfoodfacts.org/images/products/599/752/331/3005/front_de.35.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Nissin Hot & Spicy Ramen Chicken Noodle Soup 3.32 oz", "img": "https://images.openfoodfacts.org/images/products/007/066/209/6314/front_en.68.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Nissin Top Ramen Bowls 3 oz", "img": "https://images.openfoodfacts.org/images/products/007/066/201/0037/front_en.111.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Red Baron Pepperoni Pizza Singles 5.5 oz", "img": "https://images.openfoodfacts.org/images/products/007/218/063/2449/front_en.58.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Sabatasso's Pepperoni Pizza singles  5.5 oz", "img": "https://images.openfoodfacts.org/images/products/007/218/073/3641/front_en.27.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Samyang Buldak Carbonara Spicy Chicken Ramen 3.7 oz", "img": "https://images.openfoodfacts.org/images/products/880/107/321/1506/front_en.94.200.jpg"}, {"category": "Snacks", "group": "Meals", "product": "Velveeta Shells & Cheese 2.39 oz", "img": "https://images.openfoodfacts.org/images/products/002/100/065/8930/front_en.43.200.jpg"}, {"category": "Snacks", "group": "Nuts", "product": "KARS Trail Mix 2 oz", "img": "https://images.openfoodfacts.org/images/products/007/703/400/9873/front_en.57.200.jpg"}, {"category": "Snacks", "group": "Nuts", "product": "Only Bean Edamame Beans, 0.9 oz", "img": "https://images.openfoodfacts.org/images/products/086/000/809/7699/front_en.31.200.jpg"}, {"category": "Snacks", "group": "Nuts", "product": "Planters Cashew  1.5 oz", "img": "https://images.openfoodfacts.org/images/products/002/900/001/6699/front_en.15.200.jpg"}, {"category": "Snacks", "group": "Nuts", "product": "Planters Peanut Pack 1.75 oz", "img": "https://images.openfoodfacts.org/images/products/002/900/007/6501/front_en.33.200.jpg"}, {"category": "Snacks", "group": "Nuts", "product": "Blue Diamond Almonds 1.5 oz", "img": "https://images.openfoodfacts.org/images/products/004/157/011/2717/front_es.47.200.jpg"}, {"category": "Snacks", "group": "Nuts", "product": "Wonderful Pistachio's 0.75 oz", "img": "https://images.openfoodfacts.org/images/products/001/411/391/1719/front_en.38.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Apple Pie 4.0 oz", "img": "https://images.openfoodfacts.org/images/products/088/810/906/0015/front_en.6.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Big Texas Cinnamon Roll 4 oz", "img": "https://images.openfoodfacts.org/images/products/640/730/479/7706/front_en.6.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Duchess- Chocolate Donuts 3 oz", "img": "https://images.openfoodfacts.org/images/products/007/095/389/1055/front_en.26.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Duchess- Honey Bun 3 oz", "img": "https://images.openfoodfacts.org/images/products/007/095/370/1002/front_en.29.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Duchess Jumbo Glazed Honey Buns, 5 oz", "img": "https://images.openfoodfacts.org/images/products/007/095/370/4508/front_en.11.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Duchess- Sugar Donuts 3 oz", "img": "https://images.openfoodfacts.org/images/products/007/095/389/1031/front_en.12.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Otis Spunkmeyer 4.0 oz", "img": "https://images.openfoodfacts.org/images/products/009/175/200/1001/front_en.14.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Pop-Tart Brown Sugar Cinnamon 3.38 oz", "img": "https://images.openfoodfacts.org/images/products/003/800/022/2962/front_es.52.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Pop-Tart Strawberry 3.38 oz", "img": "https://images.openfoodfacts.org/images/products/505/932/000/0011/front_en.69.200.jpg"}, {"category": "Snacks", "group": "Pastry", "product": "Smuckers- Uncrustables PB&J- Grape 2.4 oz", "img": ""}, {"category": "Snacks", "group": "Pastry", "product": "Smuckers- Uncrustables PB&J- Strawberry 2.4 oz", "img": "https://images.openfoodfacts.org/images/products/005/150/006/9615/front_en.29.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Clif Kid Zbar 1.27 oz", "img": "https://images.openfoodfacts.org/images/products/072/225/270/2067/front_en.32.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Clif Bar Variety 2.4 oz", "img": "https://images.openfoodfacts.org/images/products/072/225/238/7530/front_en.74.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Clif Builders Gluten free 2.39 oz", "img": "https://images.openfoodfacts.org/images/products/072/225/216/8504/front_en.23.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Chex Mix PB bar", "img": ""}, {"category": "Snacks", "group": "Protein Bars", "product": "Nature Valley PB & Dark Chocolate 1.41 oz", "img": "https://images.openfoodfacts.org/images/products/841/007/660/1148/front_fr.74.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Nature Valley Sweet & Salty Peanut Granola 1.41 oz", "img": "https://images.openfoodfacts.org/images/products/001/600/044/2825/front_en.88.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Nutri Grain Bars", "img": "https://images.openfoodfacts.org/images/products/003/800/035/6216/front_en.123.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Pure Protein Bar 1.76 oz", "img": ""}, {"category": "Snacks", "group": "Protein Bars", "product": "Trubar Choclate PB 1.76 oz", "img": ""}, {"category": "Snacks", "group": "Protein Bars", "product": "KIND Protien Bar", "img": "https://images.openfoodfacts.org/images/products/500/015/952/8511/front_en.23.200.jpg"}, {"category": "Snacks", "group": "Protein Bars", "product": "Trubar Choclate PB 1.76 oz", "img": ""}];
+
+// ── Config ──
+var MASTER_PASSWORD = 'shanka123!';
+var CLIENT_PASSWORD = localStorage.getItem('poll_client_pw') || '';
+var REQUIRE_PASSWORD = false; // flip to true when ready for production
+var adminUnlocked = false;
+var adminRole = null; // 'master' or 'client'
+
+// HOOK: Change this URL when moving to production or a new Google Sheet
+var SUBMIT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbz5c3pbVHHmPKJEzyDax-kGnm-gyQh1GtrZ7VSiR-twR85MQgwEy8jqjEwTf2Zd6WCopQ/exec';
+var MAX_SEL = 50;
+var MIN_SEL = 1;
+var SHOW_COUNT = 216;
+var SHOW_CAT_HEADERS = true;
+var SHOW_GROUP_HEADERS = true;
+var ALLOW_OTHER = true;
+var SHOW_IMAGES = true;
+var selected = new Set();
+
+function shuffle(arr) {
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+function getFilteredProducts() {
+  var excludedCats = [];
+  var excludedGrps = [];
+  document.querySelectorAll('[data-filter="cat"]:checked').forEach(function(cb) { excludedCats.push(cb.value); });
+  document.querySelectorAll('[data-filter="grp"]:checked').forEach(function(cb) { excludedGrps.push(cb.value); });
+
+  return ALL_PRODUCTS.filter(function(p) {
+    return excludedCats.indexOf(p.category) === -1 && excludedGrps.indexOf(p.group) === -1;
+  });
+}
+
+function getGroupIcon(grp) {
+  var icons = {
+    'Coffee':'&#9749;','Energy Drink':'&#9889;','Healthy Energy':'&#127823;',
+    'Iced Tea':'&#127861;','Juice':'&#129389;','Protein Shake':'&#129371;',
+    'Soda':'&#127867;','Sports Drink':'&#127947;','Water':'&#128167;',
+    'Candy':'&#127852;','Chips':'&#127839;','Cookies':'&#127850;',
+    'Jerky':'&#129385;','Meals':'&#127858;','Nuts':'&#129408;',
+    'Pastry':'&#129473;','Protein Bars':'&#127863;'
+  };
+  return icons[grp] || '&#127860;';
+}
+
+function buildPoll() {
+  selected.clear();
+  var pool = getFilteredProducts();
+  var method = document.getElementById('adm_selMethod').value;
+  var picked;
+
+  if (method === 'All Products') {
+    picked = pool.slice();
+  } else {
+    picked = shuffle(pool.slice()).slice(0, SHOW_COUNT);
+  }
+
+  var grouped = {};
+  var catOrder = [];
+  var catCounts = {};
+  picked.forEach(function(p) {
+    if (catOrder.indexOf(p.category) === -1) {
+      catOrder.push(p.category);
+      catCounts[p.category] = 0;
+    }
+    catCounts[p.category]++;
+    var key = p.category + '|||' + p.group;
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(p);
+  });
+
+  catOrder.sort(function(a, b) { return a === 'Beverage' ? -1 : 1; });
+
+  var tabsHtml = '<div class="cat-tabs">';
+  catOrder.forEach(function(cat, i) {
+    var icon = cat === 'Beverage' ? '&#129380;' : '&#127851;';
+    var active = i === 0 ? ' active' : '';
+    tabsHtml += '<button class="cat-tab' + active + '" onclick="switchTab(\'' + escHtml(cat) + '\', this)">';
+    tabsHtml += '<span>' + icon + ' ' + escHtml(cat) + 's</span>';
+    tabsHtml += '<span class="tab-count">' + catCounts[cat] + '</span>';
+    tabsHtml += '</button>';
+  });
+  tabsHtml += '</div>';
+
+  var panelsHtml = '';
+  catOrder.forEach(function(cat, i) {
+    var active = i === 0 ? ' active' : '';
+    var catId = cat.replace(/\s+/g, '_');
+    panelsHtml += '<div class="cat-tab-panel' + active + '" data-cat="' + escHtml(cat) + '">';
+    panelsHtml += '<div class="category-section">';
+
+    var groups = [];
+    Object.keys(grouped).forEach(function(k) {
+      if (k.split('|||')[0] === cat) groups.push(k);
+    });
+    groups.sort(function(a, b) {
+      return a.split('|||')[1].localeCompare(b.split('|||')[1]);
+    });
+
+    panelsHtml += '<div class="group-pills">';
+    groups.forEach(function(gKey, gi) {
+      var grpName = gKey.split('|||')[1];
+      var products = grouped[gKey];
+      var pillActive = gi === 0 ? ' active' : '';
+      var panelId = 'gpanel_' + catId + '_' + gi;
+      panelsHtml += '<button class="group-pill' + pillActive + '" onclick="switchGroup(\'' + catId + '\', ' + gi + ')">';
+      panelsHtml += '<span class="pill-icon">' + getGroupIcon(grpName) + '</span> ';
+      panelsHtml += escHtml(grpName);
+      panelsHtml += ' <span class="pill-count">' + products.length + '</span>';
+      panelsHtml += '</button>';
+    });
+    panelsHtml += '</div>';
+
+    groups.forEach(function(gKey, gi) {
+      var grpName = gKey.split('|||')[1];
+      var products = grouped[gKey];
+      var panelActive = gi === 0 ? ' active' : '';
+      panelsHtml += '<div class="group-product-panel' + panelActive + '" data-catid="' + catId + '" data-gi="' + gi + '">';
+      panelsHtml += '<div class="product-grid">';
+      products.forEach(function(p) {
+        var id = 'p_' + Math.random().toString(36).substr(2, 9);
+        panelsHtml += '<label class="product-card" id="item_' + id + '">';
+        panelsHtml += '<input type="checkbox" id="' + id + '" onchange="toggleProduct(this)">';
+        if (SHOW_IMAGES && p.img) {
+          panelsHtml += '<div class="product-img" onclick="event.preventDefault();openLightbox(\'' + escHtml(p.img).replace(/'/g, "\\'") + '\',\'' + escHtml(p.product).replace(/'/g, "\\'") + '\')"><img src="' + escHtml(p.img) + '" alt="' + escHtml(p.product) + '" onerror="this.parentNode.innerHTML=\'&#128230;\';this.parentNode.onclick=null"></div>';
+        } else {
+          panelsHtml += '<div class="product-img">&#128230;</div>';
+        }
+        panelsHtml += '<span class="product-name">' + escHtml(p.product) + '</span>';
+        panelsHtml += '</label>';
+      });
+      panelsHtml += '</div></div>';
+    });
+
+    panelsHtml += '</div></div>';
+  });
+
+  document.getElementById('pollProducts').innerHTML = tabsHtml + panelsHtml;
+  document.getElementById('otherWriteIn').style.display = ALLOW_OTHER ? 'block' : 'none';
+
+  document.getElementById('thankYou').style.display = 'none';
+  document.getElementById('pollProducts').style.display = '';
+  document.getElementById('submitArea').style.display = '';
+  document.getElementById('counterBar').style.display = '';
+  document.getElementById('refreshNote').style.display = '';
+
+  updateCounter();
+}
+
+function switchTab(cat, btn) {
+  document.querySelectorAll('.cat-tab').forEach(function(t) { t.classList.remove('active'); });
+  document.querySelectorAll('.cat-tab-panel').forEach(function(p) { p.classList.remove('active'); });
+  btn.classList.add('active');
+  document.querySelector('.cat-tab-panel[data-cat="' + cat + '"]').classList.add('active');
+}
+
+function switchGroup(catId, gi) {
+  var panel = document.querySelector('.cat-tab-panel.active');
+  panel.querySelectorAll('.group-pill').forEach(function(p, idx) {
+    p.classList.toggle('active', idx === gi);
+  });
+  panel.querySelectorAll('.group-product-panel').forEach(function(p) {
+    p.classList.toggle('active', parseInt(p.getAttribute('data-gi')) === gi);
+  });
+}
+
+function escHtml(s) {
+  var d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function toggleProduct(cb) {
+  var item = cb.closest('.product-card');
+  if (cb.checked) {
+    if (selected.size >= MAX_SEL) {
+      cb.checked = false;
+      return;
+    }
+    selected.add(cb.id);
+    item.classList.add('selected');
+  } else {
+    selected.delete(cb.id);
+    item.classList.remove('selected');
+  }
+  updateCounter();
+}
+
+function updateCounter() {
+  var count = selected.size;
+  document.getElementById('countNum').textContent = count;
+  document.getElementById('maxLabel').textContent = MAX_SEL;
+
+  var badge = document.getElementById('counterBadge');
+  var btn = document.getElementById('submitBtn');
+
+  if (count < MIN_SEL) {
+    badge.textContent = 'Pick ' + MIN_SEL + ' to ' + MAX_SEL;
+    badge.className = 'counter-badge';
+    btn.disabled = true;
+  } else if (count >= MAX_SEL) {
+    badge.textContent = 'Max reached';
+    badge.className = 'counter-badge at-max';
+    btn.disabled = false;
+  } else {
+    badge.textContent = count + ' of ' + MAX_SEL;
+    badge.className = 'counter-badge';
+    btn.disabled = false;
+  }
+
+  document.getElementById('submitHint').textContent =
+    count < MIN_SEL ? 'You must select at least ' + MIN_SEL + ' product' + (MIN_SEL > 1 ? 's' : '') : '';
+
+  var items = document.querySelectorAll('.product-card');
+  items.forEach(function(item) {
+    var cb = item.querySelector('input[type="checkbox"]');
+    if (count >= MAX_SEL && !cb.checked) {
+      item.classList.add('disabled');
+      cb.disabled = true;
+    } else {
+      item.classList.remove('disabled');
+      cb.disabled = false;
+    }
+  });
+}
+
+function submitPoll() {
+  if (selected.size < MIN_SEL) return;
+
+  var locationEl = document.getElementById('locationInput');
+  var location = locationEl ? locationEl.value.trim() : '';
+  if (!location) {
+    locationEl.style.borderColor = '#c0392b';
+    locationEl.focus();
+    locationEl.setAttribute('placeholder', 'Required — please enter your location');
+    return;
+  }
+
+  // Collect selected product names
+  var selections = [];
+  selected.forEach(function(id) {
+    var cb = document.getElementById(id);
+    if (cb) {
+      var card = cb.closest('.product-card');
+      if (card) {
+        var nameEl = card.querySelector('.product-name');
+        if (nameEl) {
+          selections.push(nameEl.textContent);
+        }
+      }
+    }
+  });
+
+  // Collect write-in text
+  var writeInEl = document.getElementById('otherInput');
+  var writeIn = writeInEl ? writeInEl.value.trim() : '';
+
+  // Check if endpoint is configured
+  if (!SUBMIT_ENDPOINT) {
+    alert('Submission endpoint not configured. Contact your administrator.');
+    return;
+  }
+
+  // Show loading state
+  var btn = document.getElementById('submitBtn');
+  var errorEl = document.getElementById('submitError');
+  var originalText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="btn-spinner"></span>Submitting...';
+  errorEl.style.display = 'none';
+
+  // Build payload
+  var payload = JSON.stringify({
+    location: location,
+    selections: selections,
+    writeIn: writeIn,
+    timestamp: new Date().toISOString()
+  });
+
+  // Send via XMLHttpRequest for broad compatibility
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', SUBMIT_ENDPOINT, true);
+  xhr.setRequestHeader('Content-Type', 'text/plain');
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+
+    if (xhr.status === 200) {
+      // Success - show thank you screen
+      document.getElementById('pollProducts').style.display = 'none';
+      document.getElementById('submitArea').style.display = 'none';
+      document.getElementById('counterBar').style.display = 'none';
+      document.getElementById('refreshNote').style.display = 'none';
+      document.getElementById('otherWriteIn').style.display = 'none';
+      document.getElementById('locationField').style.display = 'none';
+      document.getElementById('imgDisclaimer').style.display = 'none';
+      document.getElementById('thankYou').style.display = 'block';
+    } else {
+      // Error - re-enable button and show message
+      btn.disabled = false;
+      btn.innerHTML = originalText;
+      errorEl.textContent = 'Something went wrong. Please try again.';
+      errorEl.style.display = 'block';
+    }
+  };
+  xhr.onerror = function() {
+    btn.disabled = false;
+    btn.innerHTML = originalText;
+    errorEl.textContent = 'Network error. Please check your connection and try again.';
+    errorEl.style.display = 'block';
+  };
+  xhr.send(payload);
+}
+
+// ── Admin Panel ──
+function openAdmin() {
+  if (REQUIRE_PASSWORD && !adminUnlocked) {
+    document.getElementById('pwModal').classList.add('open');
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwError').style.display = 'none';
+    document.getElementById('pwInput').focus();
+    return;
+  }
+  showAdminPanel();
+}
+
+function showAdminPanel() {
+  document.getElementById('adminPanel').classList.add('open');
+  document.getElementById('adminOverlay').classList.add('open');
+  document.body.classList.add('admin-open');
+
+  var badge = document.querySelector('#admRoleBadge span');
+  var pwSection = document.getElementById('admPasswordSection');
+  if (adminRole === 'master') {
+    badge.textContent = 'Logged in as: Developer';
+    pwSection.style.display = 'none';
+  } else if (adminRole === 'client') {
+    badge.textContent = 'Logged in as: Owner';
+    pwSection.style.display = '';
+  } else {
+    badge.textContent = '';
+    pwSection.style.display = '';
+  }
+}
+
+function closeAdmin() {
+  document.getElementById('adminPanel').classList.remove('open');
+  document.getElementById('adminOverlay').classList.remove('open');
+  document.body.classList.remove('admin-open');
+}
+
+function checkPassword() {
+  var input = document.getElementById('pwInput').value;
+  if (input === MASTER_PASSWORD) {
+    adminUnlocked = true;
+    adminRole = 'master';
+    closePwModal();
+    showAdminPanel();
+  } else if (CLIENT_PASSWORD && input === CLIENT_PASSWORD) {
+    adminUnlocked = true;
+    adminRole = 'client';
+    closePwModal();
+    showAdminPanel();
+  } else {
+    document.getElementById('pwError').style.display = 'block';
+    document.getElementById('pwInput').value = '';
+    document.getElementById('pwInput').focus();
+  }
+}
+
+function closePwModal() {
+  document.getElementById('pwModal').classList.remove('open');
+}
+
+document.getElementById('pwInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkPassword();
+});
+
+document.getElementById('adm_requireCode').addEventListener('change', function() {
+  document.getElementById('adm_codeField').style.display = this.value === 'Yes' ? '' : 'none';
+});
+
+function applySettings() {
+  var title = document.getElementById('adm_title').value.trim();
+  var instructions = document.getElementById('adm_instructions').value.trim();
+  var logoUrl = document.getElementById('adm_logo').value.trim();
+
+  document.getElementById('pollTitle').textContent = title || 'Help Us Stock Your Vending Machine!';
+  document.getElementById('pollSubtitle').textContent = instructions || 'We want to fill the vending machine with the snacks and drinks YOU actually want. Browse the products below and check the ones you\'d like to see stocked.';
+
+  var logoArea = document.getElementById('logoArea');
+  if (logoUrl) {
+    logoArea.innerHTML = '<img src="' + escHtml(logoUrl) + '" alt="Logo">';
+  } else {
+    logoArea.innerHTML = '<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXcAAABxCAIAAAChjHQAAAAAA3NCSVQICAjb4U/gAAAgAElEQVR4nOydZ1wTWdfAp6ZTQwdRigVsCDZU7IAdxd57L6ur4upadnXXtnZFsaCiooBdEAVBVEQEpCgKohRBegklhCSTKe+H2c3DUkJL0PXl//ODJLecmcyce++5554DJrtMA/4/QJIQj2e6ZwfLwvxbi9JGG/+/QETxb7+1DK0BKZHoLpzbpmLaaKP1QUAY/tYyqBwKx9nWXYw3/qSSxikABFXR8PcIRVEEQcAwDADgvz8nKYqCVfAskSRJkiQMIwAAEAQOQRAEQUrvpYXgOA5BEAgqQbAWPksUReE4DsMI2FoPZWP6QVQvxreGogAIMtqwDtXVaUkzJEmWlJQUFhZ++fIlMfH958+fysrKMEwmlUpZLBaLxeTz+aam7S0tLdu3N9XT09PW1lZTU2u1HxvDsKKioqKiotTU1OTk5LKycoqiKIpSV1c3MzOztLQ0MjIyMNDncDgt6QUEwfPnL/j7+6MoKv+QIAh1dfWdO3d06dKlxddRk+Li4t9/3/3lyxeSJJ2dnX76qaVDhUwmi4mJGTBggFLEo0lNTd2z54+KiooaGpAkycY3AoIgCIIoirJYTFPT9ubm5t26dTMyMtLX12MymY1vJCLi1fHjxwmCqP7s4TjeGGHAf4AgqMFHlyRJHo/366/bunXrprjkj69lKBzXmjBW02l4s1v4/Dn17duEe/fuBQUFi8ViiUTCYDCMjIz4fL6GhgYAAAKBoLi4OC8vr6KiHEFQJpOJoqiGhsbYsWMdHAbp6en16mWrpaWpvGv6H1KpNC4u7sOHD35+N6Ojo2UymVQqgSBYTU1NU1OTVj20HkQQpH379gsWzLe17WVn15uWvBmMHDliz549eXl58pkLQeDz5s3v1Kmz8i7rf+jp6VlbW3t4eKipqf355x8t19qhoU+PHDl8584dHo+nFAkBAOjSpYuJicnBgwfoOZccNpvdyBYoihKLxSRJ0H9CEMxkMhkMBgRBdnZ2M2fO7Nmzh52dXWOasrfvv2fPnqdPQ+XCkCRpamqqq6urWNGAIFhZWSmRSIRCYVVVlUQi/ve3EK2AqstMUdTkya4Nahkw1sy6MaL/R6EIAtXTtbx8jtPVqhnVU1NTvbyu3L17Nzk5GQAoPl9n2LChgwY5WFtbmZqa0lqGfj4EAkFubl5WVmZKyqeXL1/GxsZWVFTgOA7DsLq6evfu3fv27ePo6Dho0KAWzibkyGSygIAAX1+/p0+fFhUVMplMS8uOI0YM79q1q6mpqba2toaGBoZhRUXFOTk5nz7RUr0RCoVqaup9+/aZOnXalCmT+Xx+M7pev37DyZMn6QuhKIrBYPj7Pxg4cKBSrqs2X79+tbPrPWHC+LNnz7Z8UbZw4aLbt2/duXNn5MiRShGP5s2bN2PGjBWJRPR0BsdxJyfHbdu2EQTRyBZEIlFJiaCoqDAzMzMqKio5+WNlZSX9CJEkaWBg4OzsPG/ePAcHhwY1bVBQ8MSJExEEAf5Z5J4/f27ChAkSiURBLRAERSKRRCKprKwUiUQlJSVlZeWFhQWZmVnJycmfP3+mdRBJkrT6AwCgqqpqx47tv/32m2J5fvC5DCWT6S2e3wwVU1VVdeXK1UOHDmVlZREEwefzFy9eNHfuXCsrq9rDqZqampqaWvv27e3t+wMAQFFUXFzc3bt3fX39vnz5IpFIIiMjIyMjz5zx6Nat26RJk8aOHdOg+ldMUFDQkSNHwsNfisViDoczY8YMV1fXMWPGcLnc+qrgOB4REXHv3r2rV6+Fhoa+fBnh4XFm1arVM2ZMV1NTa1LvPXr0YDKZFEWBIEhRFIqiFhYWLbkcxbRr105bW9vY2LjlKubjx49RUVFCofD27TvDhw9XoomnQ4cO3bt3Cw9/Sa9uSJIcOHBQv379mtcaQRAfP6YEBj4MCQl9+fIljuPFxcVeXl53796dOnXqpk0bLS0tFVS3sDBnsVgymYz+gXg8Xvv27dXV1dXV1RX3q6urW588RUXF0dEx8fFxkZGvXr9+XVUlRlGUwWCEhIRu3LhJTU3RxPC7M6QpEUqKqQ8drDtnZlMrlpSUrF69euPGjTk5OSRJ2tv39/Pz3bt3r7W1dWNm7CAI2tnZ/fHHHw8ePFiyZAkEQTAM0w/f27dvt23b5uIy0dvbuzmXBAB5eXmrV6+ZPXtOaGiYTCbr16+ft/c1Ly+vqVOnKlAxAAAgCDJkyJAjR448fBgwc+YsCIISE9//9NNP06ZNS0lJaZIMOjp8DodDURT9JwRBSlx91ImlpQWCoA2Xa4iQkNCPHz9yONxHjx4VFxe3vEE5amrqOjr/W5JQFGVgoN/s1mAY7trVevPmzb6+vleuXLG1tSUIgsFgSKXS8+fPT548xd8/QHF1uSmHoigmk8FgMJotDN2ggYH+hAnjdu3a6evre//+/eXLl3O5XBzHv3z5gmFSxdV/WC1DEQSsrWmwehnMU/Tu1aaoqGjRokVXr14DQRDH8UGDBt24cWPo0KHNsAhYWXU5fdr9woULenp6GIaBIIggCIfDyc7OLi0tbWprAABERka6uEw8e/asUCjk8bjr1q0LDHw4ceLExj9DIAj269fPy+vyiRPHDQ0NCYJ48iTE2XnU5cuXcRxvZCMIgtaYBahid6k6GhqaAEC1sBGpVHrz5k0mkwlBUH5+/o0bN5QiGw0EgTD8r3uCoi16sWk0NTUmT3Z9/PjRL79sZbPZBEFwOJyPHz8uXLjQw+NsfbVqGFAAAKyxJ9gSNDQ0hgwZcuLE8Rcvnk+ePFkoFBYUFCiu8uNqGRnOn+KqPtC+SbWkUun27duDgoJZLBaO4127dj137my7du2aLQYIgjNmTL9+/bqFhQWGYQAAUBTF4XBsbHo1tambN29Omzbj3bt3MAxramrs3fvngQP7tbW1myEViqJLliy5edPP0tISgqCCgoL169fv3v27VNrAoPQPLX3hm44Senz+/HlcXBytEEmS9PO7KZPJWt6sHKqmjEq7SxoaGr//vuvUqVN6enoymYzBYFRVVbm5uZ0+fVpZXTQVEAS7dOly8eLFTZs23b9/X3HhH1PLUDjO6tzRcO3yplb08fG5fNmLNpshCLJ586ZOnTq1XJ6BAwd4eJzR1tYmCIKiKC6Xa23dBFMRRVF37txduXJVYWEBCII6OjqnTrmvWrWKlrPZ9O/f39v7mrm5OUmSMhm+d+/+ZcuWi0RVLWnze+bevfvyKRiCoJ8/fw4JCfm2IjUeerjy8PDQ0tIiCBKGYZlMtmvXb3fu3PmGUnE4bDe3zQ0Owz+iliFJkMEwXLsCaeI4X1hYeOTIUXq2SRBE7969p0+friyhBg8evGPHdgRBcBzv3LlzkwyuV69eW7ZsmUgkgmGYw+EcOHBg6tQpSpHKxsbm+vXr7dq1IwiCzWb7+Phs3/5rk7w8/iskJLz99Cll6dIl9IwShqGSkpL79x9QtWYg3zOjR49yc9sMggBFUQiCCIWVv/32W15e3jcUiclkzp49W/Ft/AG1DInJNJ1HaE+a0NSKnp4Xk5KS6AkCjuPjxo1r4WShBosWLRo9ehSGSbt3717dq00xjx8/3rRpk0gkQhCEJMlffvllzpzZSpTK1rbX6dPuGhoaBEEgCOLhcXb//gNKbP874cWLFzY2NkuXLrW0tKQtUCwW6/Hjx1lZWd9atKaxbt26cePG0roSRZHk5I979vzxbUWqZQaqyY+mZSiCQI0NDTesbaqxViQSxcREAwBAV4QgyM7OVrmysVistWvXQhBsZtahkVUSExM3bNhQUVGBIIhUKh03btyaNauVKxUAAE5OTps3bwL+eVwOHz4cEKBoC+M/R3l5+a1bt0aNGtW5c+d+/frS5hgIgnJycm7f/pYrjmYAw/DatWvZbDY9fUAQ5PHjR7Gxsd9aLkX8WFqGokAQNFi5lG3ZZPeNzMysiIhX9GYNQRAmJiYGBgZKF7Bfv37jxo0zNDRqTGGJRLxjx87U1DQURWUymbm5+Z49uxvvTtokVq9ePXLkSAzDYBgWiUTr1v3U1O3t75mIiAhNTc0hQ4YAADB79hwNDQ16VQhBkL+/f+Md574T+vbt6+joSOtKBEG+fMm8e/futxZKET+UlqFkOK9/X75rk9dKAADk5+eVlJTQ1kF6G6jxh0caD4qimzZt7NhRkUuVnEuXLj969IjFYgEAQBDE+vU/WVk1x4O5MbDZ7F9+2aKmpkZ72WVnZ+/du6/RW07fOz4+PsOGDaVXqcOHD+vSpQutWRAEefs24cGDB99awKbBYDCGDRsq9zxgMpnPnz8XCoXfVioF/EBahqRAFtNo8wZEszknhuhjtf9rjCRVZAQdMGBAjx49GiyWlJR0/PgJevkmk8lsbW1nzZqlCnmqC7ZixQraCR1F0bt37wYEPFRpj61DQkLC16/ZK1eupP+EIGjOnNnyuUxFhfD58xffVMDm0Lt3bxMTE7mujIuLz8zM/NZC1cuPo2UoGaa7cA7PzqZ51blcbnVn1uLiYhUNDjAMN8KHjbpwwTMjIwNFUTqiwsaNGxt0D285U6dOMTU1pRUuhmFHjhz5AaYzwcFPunXrRk8JaUaMGGlubk7PBZhM5s2bN5OSkr6dgM2hc+fOZmZm8ukMRVGJiYnfViQF/CBahsIwds/u+ovmN7sFPp+vpaUlH+JKSkoSE98rT8Cm8fVr9rVr1+gdLplMZmdnN2LEiFbo18bGZtSoUQRBAn+PkHHe3tdboV/VUVpa+uhRYI1pYKdOHeUrDtopMTQ09BsJ2EzU1NSqj4skSWZmfr+bZT+ElqEokMUyWLGYYdh8e62+vr6NjY18cEAQ5P79e0qSr8kcOXK0rKyMXsGBIDhmzGg+vzk+vs1g3ry5TCaD7hfH8Rs3btCbpv9R3ryJVVfX6N695tnUGTNmaGpq0oMKgiDe3tcVn1f+3qg9I66oKP9WwjTIj6BlSCmmNW609oRxLWlES0vLyspK7nKOIEhISKifn58yBGwa+fn5T58+pS0yFEVpaGhMmaIcH7zG0L17jwEDBtD3gcFgxMbGPnnyn3GQrc3p06fHjRtb+zDngAEDzMzMaC0Dw/CnT5+ePHnyLQRUGo0/htb6QKRY3Br/JJLaxzyUAoXjDBNDg+WLWt7U2LFj+Hw+bVEDQRDDsF9/3f7iRWubBkNCQtLS0ugNERzHBw4c2L59h1brncvlODg40PMXCIIqKipCQv6rr9+HD0lFRUVjx46t/RWKouvX/4TjBAAAEAQJhcLAwEetLmBLqPk2tfDUtUpB+NMnq7wTEKJkuPDVa0IgAJQbtJWiABA0WL2cbaWEWJBOTk4jRoy4ffs2PRdFECQrK2vOnDleXl7Dhg1refuNgSCIsLAwiURC+8VgGDZ06BAUbdUwQP369dXR0aEDMtEBRCoqKlrB9qx0rl/37tevn5FR3d5J/fr1MzVtl5ubiyAIiqL+/g/WrFndtWvXVhayeeA4UX3yAoKgpqaWUlqmj9op1+sdMTv2lxKbq4/KN/HlT58pPQw3icnUhwzSnaW000Zbtri9fv26oKCAvssMBqOoqHju3HkrVixfvXq1lpZyfkgFlJaWxsS8occlkiTV1NQ6d1Z+MF3F2Nvbd+3aNSIigslkwjCckZHx9u1bBweHVhajhQgEgsjISAWnJSwsLFxdXY8dO4YgCAzDRUXFz58//69oGQzDqh8oB0FQX1+v5c0KhcL79++7uroqV8u0hl2GqKrK/esoUSFUrpahCBLR1jLasBZs9JmgBunVq9e+fXvpsA/0JwiCCASC3bv3ODk5e3icLS9XrY0tNTUtNTWVnkzJZDIbm562tk2OEdFCeDyetra2fP8Cx/GnT8NaWYaWExYWpqGhWdvuWx1nZ2dNTS062i4EQadOnfqv2IBzcnIKCgqqG4BbHjygrKxsy5YtV69eU66KAVpHyxT73BJGxUBKn/bjMv40V14fJZ82mjlz5rFjR+mAhvQndOSx9+/fr1+/fvToMVu2bP38OVVFj2N4+Au5NyBJksbGJvUFSVQpFhYW8ieYJMnPnz+1vgwt5M6du2PGjFF8IGPo0CE9e/agd+4hCCooKHz27FkrydcykpKS0tPTaXVAkqSurq6ZmZmC8grGd4qiRKKq0NCnLi4uZ8+eQxBY6Yk3VL7gl6SlF5z1BEgSUKqCpGQyVpfOhmuaHEGmMcyfP19PT2/Lll+Sk5PlgZQRBKEo6s2bN7GxsRcvetrY2IwZM3rQoEFdunRpatxcBSQlJcsnESAIKrHlJtG/f/8zZ87QkX0BAMjJyZXJ8FY2D7WE+Pj47Ozs8eMb2HZEEGT27NnPnz9HURSCoPLy8qtXrzo5OX2HKZ9q8O7dOzrkMwAAMpnMwcGhvuU8CIIkSX75kqmjoyN3SgBBUCKRlJaWFhQUxsfHh4aGpqSkSKXSBk9XNw+VPze5h47LcnJB5RrAKQpEEeOtmxCVGUpGjx7duXPnP//c++DBA4FAwGKx6Aw19OEmsVgcHh4eFhZmZGRkbGzcr1+/SZMmmpubGxgYND6kQ50IBAL5/yEI0tRsZj6TFmJv3x9FUflOU35+fmrqZ9WdolI6Dx7429nZNua865Ahgzt0aJ+TkwvDMIqiMTFvPn78aG39XSf2EIvFz549lz9pJEna2dnV9+BBECQSibZs2UIHhKc/lEgkUqlUJBJVVYlIkmSx2AiCMBgMFc3QVatlyoJCykPCQGUv8ygc1548UWOwqlJz0Jibm3t6XggLe3bmzJmQkJCKigoURWEYlmfnQlG0uLg4Pz8/Li7u3LlzHA5n1KhRzs7O7dqZDBw4sHnqpry8nH4U6AwknTurJMlRg3A4HA6HQw9uMAwXFRVlZGT8V7RMfn7+48ePDx8+1JjC5ubmU6ZMPXDgAJfLRRAkLS09ICDgO9cyUVFRUVFR9AMmk8m6dOkyfvz4+gqTJMlisSZNmiQ/VAEAQGZmJo7jOC4TiyVpaWmxsbFSqRRFURWF9FKhlpEVFOYeO0WKxcqdyFA4zmxvarBmuZLnR/UwbNjQAQPs4+Li/Pz8AgMf5eTkiMViBoNBmy2qu2BKJBI/Pz8/Pz9tbe1u3br17dt31KhRtra9Gh/fv6pKVFlZKZ+ywjCsp9f8OPgtAYIgNptNh0Cn0/Q0Lxz6NyE8PNzAwKCROdIAABg6dMjFixeFQiEMwwwGevv2nQ0bNrRwTqo6CII4c8aDjv4LAABJkhMmjLesP9QJRVEsFmvGjBl9+/aps0BRUVFiYuLdu/d8fX2rqkSqkFmF68+C85eq3r5Xui6gCEJvycJmRJBpNkwm097e/ujRoy9fhru7n1qyZImurq5UKsUwjE4MSs8+6PUUk8kUCoUvXrw4fPjwqFGjHR2dfvvtt5iYN43pqLJSRKc6AACAPiSpo9OcrGwth56sySfYFEX9h84Z3Ljh4+Tk1PjAHc7Ozn369KG9MWEYTk5O9vf3V6WALcLL68rDh4G03RfDsK5drd3c3BRXoZNA1vetrq7u8OHDT5484e/vb2vbWypV/g+tKi1TERFZ7HsLYih5QCClUg3H4fzprspttpHo6urOnz/f3f3U48ePHj4MWLZsmbGxMY+nhmEYnXOPLgZBEJ1+FIah+Pj4PXv+mDx58qRJrk+fPm3oXf2X7Q2G4Vbw0Gkk/5XwuG/evCkrK5s1q2lJuFxcJtB3HgTBqqqqe/e+2RE2xbx69Wr37t0kSUAQJJPhfL7OH3/8odmsUCe16dev75Url21teyn9sIJKtAxRKSo4e5EoKVWupy9FEKiujsGqZbBq4sU1EhiGraysHB0dT548ERcXe+/enV9//dXZ2UlbW0s+wZEXRlGUw+EUFxcHBARMnDjJ1XXy8+cv6g/O9q8xhyRJobBSxVfzo+Hv79+9e/emZgF3cXGxsLCgfxcURcPDX8bFxalGwOYTFBS0YMGC3NxcOoEBh8M+ePBgnecnmo2VldWmTZv+G/4yxb63KsKeg0xlr5VwXGf2dLW+vZXbbEtQV1e3t7fftWvnjRs3QkJCLl26OGLECBMTE4lEUt1cD8Mwi8UiSTI4OHjKlCnbt+8oKSmp3RoMI/I9VDqPQnFxUStdyb+hKKpGEC8EUW1eN6WQk5MTFvZs7tw5Ta2op6c3evQoeqZJnyz5rpKolJWVHTx4cOHCRdnZOQwGQyyWmJiYXLhwfs4cJQc2gyBIV1dX6TYp5WsZSXpG/okzIAQp2dNXJmN3tTJYvkSJbSoRNTW1zp07z549OzDwYXh4+Pbt20eMGIHjOIZh1f1fmEymSCQ6ePDgrFmzc3JyajTC52vzeDz5600QRGlpWatexj+QJCm3Q1MUxWQyVZ2jVinExLzR0dFpXg7yiRMnGhgY0NMZOrRVRUWFsgVsMtnZ2ZcuXXZ0dNq27deSkhIcJyiKmjjR5d69u66u38Zu0AyUv8ecf+osXiIAlWqRoUgS4nCMNqyF1b+Nl1qTMDDQ37VrZ2VlZUhIyPnzF8LDwzEMk48PdE6lZ8+eTZw40cfHp0Yeey6XQ/8HBEGpFEtK+tDa0gMAAAASiUQsFtNahiRJbW3tdu1MvokkjYckybNnz7q6ulYPi9d4BgwY0KlTp5cvX8IwDEFQUlLy06dhEye6NFueZqw7KIqSSiUikSg/vyAmJiYiIiIqKvrTp08YhiEIoq6u3r9//8WLFzs7O6koyLyKULKWKXvyVPDgIajs2TUlk2lNmqA12km5zaoUHo83ceLEiRNdfHx89+7dl5yczGQy5cZdBoMRFxe/bt26K1eu8Pn/20ji83XkZUiSKCkR1NG06nn79q38gAVJkjo6Ou3bK3Jg/x5ITEysrKx0cWlObHkAACAIWrJkcWRkJPBP3I+7d+82W8vAMHz37r309C+NSJBASaUSiqJoN7ns7OyUlJS0tHSCIGgrr5qa+pAhgwcPHuzgMHjgwAGqTkmuCpSpZXBBae7hk5QUA5Xqik7hBNPU1GjjOiW22YqAM2bM6Nev3+rVq0NDn1YPAsJms0NDn1644Llly/92Ig2rhfujKKqy8ttYf1++fCmff5EkZWraTk/vGxynahKXL1/u2bOnnl7zjyaPHj3axMQkJyeHdoN69uxZdHRMfW4mikEQ5PHjx42PjFVWVkqSFARBEAQhCNKjRw9ra6vBg4eYm3fQ0tI2Nzdvqj37u0KZ6iDf44IkORlUboIRigJgyGDNcoaJsTKbbV3MzMx8fX0XLVrs7+8vXzqBIEifA16wYL6+/t/ed0OGDHF3Py0vkJ+fLxQKW/80U3JyMkEQtKgQBDaYCFn1gACgyMyXk5MbF5dw7pxHS/rQ0tKaNWvW3r17YRhGECQ3Nzcq6nXztAyGYXv27HF1nVQ9PkOdgCBIUdRPP60PDg6mDwEgCOLmtnnatGnNuojvEaVZf4Wvo0t8bir3SCQAAJQM1xjioO2izO26b4KamtqBA/u7du1a/bGjnfcvXrwo/8TW1lZbW4s2GDMYjISEhPj4+FYWFcOwsrJy+VsNw3Dv3s1505QqkpSpcMsyLCxMXV2tQ4cOLezI0dFRT09PvqV98uSpOncDG4SiKENDA1NTU4uGMDc3t7Cw2L79VzoOMQiCYrH4wIGDX79+beG1fD8oR8uQYknecXdcUAoqd9FIkhCPY/jzGvi/sMHRIObm5j//vKHGmVeSJKvHgtTS0rKzs5OnWC0uLv7wobUNwG/evElJSaFPYFMUpa6uPnTokFaWoQa5uXkgWO+ziuO4r6/f/PnzW56ob8AAe3t7e9rjCYbhrKysqKio5jXVpHxe/fv3X758Ob2VTo8uR44caV6/3yHKmXoUXfcVvopS+mECUoYb/bSK26O7cpv9hjg7OxsaGhYUFFT3ixGLxaWlpbSbL5fLtbe3f/ToMf0tgiCxsbEkSbZmLILo6Jjc3Fx6F0Mmkw0aNKiGsaN2cABVJ4GtqqqCoHpXTB8+fCgsLNDW1vry5UsL/VaZTGafPr0DAwPpPymK8vS8OGbMmJa02UhWr14VEhISFxfHYDDYbPbVq9fGjRvXOhlyVI0StEzVx5TC85eV7oJOSiS8fn1056o2oWIro6OjM3PmzIMHD8p3WyEIEggE6ekZdnZ/HyYYPXqMp+dFeTzax4+DcnPzTFrLLIVhWGRkpFypkSQ5YsSIGpGrORzOv085kWKxWHUONRiGCYVCBdG8vLyuZGZmrl69RinpQCEI4nA4EomENpzFxcXFxcW3QsRCAwODbdu2zZkzhyAIEAQrKir27z/Qq1cvbe1WSpKjOlqqZSiSLDx3SZqZCSl1A58USxAdvv6KJeg3Oi6oOqysulQ/RgCCoFQqEQr/5wDWq5dNx44ds7KyEAShddDDhwHLl6skXldtUlNTQ0NDabWCYZi1tfXo0aNqlGGz/6VlSJISi8WqE6m4uJjD4dQXJDw3N/fNmzcXL3r26NFDKVMqFEXPnTv3xx9/stlsBEFycnICAwNbJy7q2LFjpk+f7uXlxWAwGAxGeHi4l9eVDRvWt0LXKqWlWqb0UVDJ7XtKUzEUQOEyAEY0Rg4zWLlEbUB/5TT7PVFXOLKaa4ENG9a/fPmS/j+O4w8e+M+fP795zmZNxdvbWygU0lqGoqjhw4fXNqny+dpsNlt+Ep0kydLSUlNTUxWJlJuby+Vy67PsBgQEqKmpOTk5KfH0zfDhw93dT1dVVUEQBMPwnTt3Vq5cUd2tSUVAELR586ZXr16lpqbSwYwOHjw4fPjwnj0bTqz+PdOi1b6sRJB/6iygpKz1FI5TMozTrav5qcPmZ0+0sopJSHh769at1uyRhqIoFEVruHIOGjSod+/etA0YRdGIiIinT5+2gjAZGRn+/gFyl18DAwM3t821ixkbG6upqVUPvBYdHaM6qT5//qympmZpaVn7K5lMFhDwcPr06co94Ofg4DBixHD5saaUlBTaW68V6Nix44YN6+lYDXQm5b1796ra7Lf6gdcAACAASURBVKVqWqRlCs9fqkr80PJQeBRBkBIJs0N7oy0bO9+5rjVuNMzhtLDNpnLo0KE9e/YUFan8dCJFAdVXTPQmjrHxv8wuXC53yxY3NptN231FoqpLly63QoQXPz+/jx8/yvNzL1q0yNDQsHYxFoslj2VNR5B9/vy56qR69y6xPuP3mzdvBAKBk5OjcnsEQdDJyYnBYNC/lEwmkzsxtQLz5s2TH91EUfTx48e+vt8gx6kSab6WqYyNL7pyHUKQFp2KpCgSw2ANDf2Vyzpe8zRcu0K59p1Gcvv27YCAgPfvPzx+HKTqvlJSUqr/SVEUj8erbdocOdJx4sSJ9HSGxWI+ePAgIOChigX75O5+GkVR2r++Z8+eixYtrK+wo6Oj/M2HYTg9PT0/P18VUgmFwtjYN/V5Ht++fcfBYVBj4vs2FVdX1w4dOshT3KakfExIaCXHJRRFd+3aZWhoiOM4BEEYhu3fvy83N7d1elcFzdQypESSe+gYXl7R/AgyFEXJZABF8ae4dvS+2G7HFqZp3Q6mJI5TqswBnJ2dvXfvPrFYjKLo8ePHVRp6srKyMjAwsPqWDa1lajt6oCiyffuvRkZG9NYsCIJ79+7NyVHho3b48OG8vDwIgkiSRBBk27atCkwtffr0kc/IEARJSkp6+/adKqRKTU2Nj09wdKzjCNuXL19evXo1c2bTAlY1Ek1NTRcXF/mi6cuXTD+/m6roqE569eq1YsUKOgwjgiDJyR8VpK/7/mmmjii+cVP4KqrZofAomQwAAF6/PhYXPTr89Qe3e90J/UhMlv08PP64OyFToZY5ceJEQkICg8FAEOTDhw8eHmdV11dubu7nz5+rz/9hGJ4/f16dhS0sLH777TcEQejX/sOHD4cO/aWiJbqf300/Pz9a/clksnXr1k2aNElB+U6dLJ2dneRJDqqqqq5du6YK2UJCQiiKGjZsaO2vXr582a5du+7dVeVORedNp6czDAbj6dOwwsJCFfVVm1WrVla3zXl7e39XIW+aRHO0jCTjS8H5S3SO6qbWpXCckkrZ1lbt9u+2vHpBY/iQ+jJDFr1NfLpu45Olq/RsbRC2qrZXMjMzvbyu0FMJevfnxIkTERERKuouMPARjuPyPSaCIIyMjJycnOsrP2/e3J9+Wkc/ajAMX7jgeeOGj9KlSkxM3LZtm1QqhSBIIpE4Oztv2rRRcRU2mzN58hT6DA4AAAwGIzg4WOluyqWlZadOudvb2+vo6NT4SiKReHvfmDBhvCryB9H07dt34MCBdDQyFEXj4uKePVOh+akGGhoaO3fu4HK5JEnCMCwUCvfu3ScQ/GdivFenOVom99AxLCu7qUZfiiRJqZRhZGjotqHTjcu606fUF1izPONL5G9/BM1f8vnWHUtXl3bDVOje3q5du7lz51RPIykQCDZvdlPF2iQvL+/GjevyAZ+iKIIgFixYoKtb8xWSA0HQtm3bZs6cQUcdx3H8119/VW7+w+zs7JUrV339+hVFUYlEYmPT88SJE43ZtXV1nThkyGB6OgOCYGlp6e7du5Wb0Of06dN5eXkuLhNq7+LHxyeIRJVOTioMBoKiqLOzc/U9+5s3W2/RBACAk5PTggXz6YeTyWRGRkaeO6fCibbqaLKWKQsKLQsObVIEGYokKakU5rB1583q5ONl9NNqRLvuoNmS0tK3p88FTJnx/sIlcXGxVieL7kvqNUAqBQiCtm7dOm7cOIlEIh+Wo6Kili9fXlam5Dh1Xl5eiYnv5WeypVKpjY3N4sWLFNficDiHDh0aP368RCKBYTg/P3/lylUvXrxQikhFRUVLlix9/fo1g8Goqqrq1KnTpUuXzMw6NKYuj6e2ceNGdXV1Wm8yGIyHDwOVuN6MjIx0d3e3srKaMKGOkDHe3tf69u2j6vS+ixYt7NChgzy9QUREhEr37GsAguCmTZs6d+4sHwU9PM6+e6cS+1ezIQiiQZGapmWwgsK8YycpsaTxRl9KJgMRVHO0k6XXOdM/f2N2aF93yxUVn/xuP5wxN2bfIUlJGcxggDBsPX+epuozovD5/NOn3Z2dneXRMzkcTmho6KpVq6tnemwhT56EHDt2XO6Sh+O4rq7ugQP763NprY6urq6n54UZM2bQ0RjS09OXLFn65ElLV+lpaWlz584LCwtjs9lSqbR///5+fr5NCmfp5OS0fv16kiTpw8QQBO3bt+/BgwctFAwAgPT09J9/3lhQULB+/U+1Q8ZkZma+f/+hFfyhURQdM2a0XMsUFRU/eRKs6k6rY2RktGXLFtrTmnZE3rdvn0o9rZvK8+fPG3Q0a5qWKbzoJUp416hTkRRF4TgpkXLtbMzcj5ifOcHr0xusRzd9CQoOWrzixaZfSpNTIBQBYYjEcd1ePbvMnt4k8ZqNoaHhtWtXp06dgmFS+XncW7duzZ49OyMjo+Xth4U9W7RoUVlZGQRBFAVIpVJNTc3Tp92HDh3ayBY0NTU9PM64uW2mlVRmZubChQuPHj2qIM9OQyKFTZkyJSQklLbFuLi4+Pr6dO1atxleARs3/rxhw3oMwwiCoFNNr1q1+t69+82TiiYpKWnmzFmvX0fOmjVr3rw6TOPBwcE6OjodO3ZsSS+NZM6cOXRMBgAAYBjy87uZlZXVCv3KmTJl8pgxo+mlKJPJvHv3Xisv3BRw6tSp+fMXjBzZkL8S1WiEMbEJ3fvEtu8Sa2bdwD/TLm9MOiYOdirw8sZKBPU1SMhkhW/fBS1afqlzj3PG5p7mVn//M+viaW6VHvio8bIpBaFQ6O7ubmLSDkWZXC6Px1NDELRHj55BQUH0NKcZiMViT09PY2MTFovN46lxOFwGg2llZf30aVgzWiMIws/vpoWFJYPBZDJZbDZnxoyZCQkJTWokJydnx46d+voGKMpgMJh6evoHD/5VVlbWDHloMAzbtm2buromfY1MJovP13Fz21JYWEjvxTYeqVR67979Ll2sAAAYPHhIZmZm7TLl5RVDhgx98MC/2QI3CaFQOGHCBARBeTw1Hk8NguDLly/XLiaVSmfMmAHDCF0MRRnXr19XlgwJCQnGxsZsNofHU2Ox2NbWXVNT0xSUT0/P0Nc3oJ9hNptjbGz8+vVrZQlDkmRZWdm9e/ednUdxOFw+X6eoqEhxlcZqGVwo/DR3yRsjiwb0S/sub4wsEnrZZ+8/LM3LV9BgWWpa+NYdXt1szxlbXOjQ+X8qxtzqrGGHkJXriOa+2C3k7du38+bN19DQRFEGi8VmMJhaWtqLFy9JSEho0jsjlUqfPn06aZIrl8tjsdgsFhtFGVpa2itWrExPT2+JhBkZX1atWsXn68AwAoKQsbHJL7/8EhcX16B4GRkZR44c7datOwwjEARzOFwXF5eIiIiWCEOD47ivr6+VlTWCoPTFMhjMHj16Hj169OvX7MbcN5FIFBwcPGvWLC6XBwDAiBEjPn5MqbOkr69v585dUlNTWy52Izlw4CCD8ffAw2KxbW3tSktLa5QRCisnTHCRKyMUZXh4eChRhtWr16Aog24cQRgzZsyoqKior3BqaqqWljYtMIfD1dHRffHiRctlKCkpefEifOfOnYMGOXC5PBRlMJms7t171L4bNfh7J7JBCr2ufd2xB4RhBbvXpEQKa2poOo0wXLuSaWYKQnVbiCtz81J8b6Xc8KvMzYUZjBo7kRRBMPlazpfP66rMD6JBZDJZVFT0qVOnYmJisrKySJICAMrQ0NDe3n758mXt27c3MTFms+s4A4FhWGFhYVFRUVxc3JUrV5KTPxYVFcEwDIKgmZlZ3759161b26tXr5bnuyFJMiYm5vjxEy9fvszOzgZB0MDAwMrKaubMmd27d+PxeOrq6jAMEwRRUSEUi6syM7Nu3rwZExPz9WsWhmHa2vw+ffqsXLnS0XEkR3mHOb5+zT5//vytW7fS0tLosxEQBJmYmHTr1nXatGlmZmYcDo/JRLlcLgRBlZWVMplMLBaXl5cHBwcHBQVnZ2eXlBQbGBguWLDAzW1znXk1i4uLHR2d9PR0b968qa6urizJFRMWFjZz5iyhUAhBEEVRJEnu3v37pk2bqpdJT0+fOHHS58+f5bll161b+9dffylLhpSUTwMGDJBKpbT3AEEQbm5uv//+W52FX7586eTkTMchpwvfuXN79OjRjemIoig6m1hFRUVlZWVVVVVFRUVCQkJwcHB2dnZpaVlhYSGCIAiC0IdLli1bdurUScX+BI3SMtLMrBTX2bLiorpD4VEUheMABKkPHqS3eL7GUIf62pGJqtLuB7w7e74sNQ1G0TpbIyRSm7Ur+/yyqfZXrc/nz6k3b95MSEh4+fJlfn4+fa+0tLQGD3awsbFRV1dH0b9NVBKJtKpK9OlTSmTk68zMTHoZjyCIhYVF//79unSxmjFjesvjRdYmISHh9u3bUVHRUVFRtFEQhmEURfX1DVgsJoZheXl5BIHjOEFHLenRo/vAgQNHjRo9ZkyjnrlmkJeXd+PGjaio6BcvXhQVFVMUSd8NCIJQFIFhxNDQEEGQ7OwcHMcIgvwn7hRlYWHh7Ow8a9asgQMH1tkyhmHLl6+4fPnS1KlTr1692vLIeI0kKSnJ0dGJHjAAACAIQlNT88oVr1Gj/hcTw8fHZ86cufLxQyaT9erV6/nzZ8pS4gKBwMXFJTLy9T8h30mCIH7//fcNG9bX7mLatOm3b9+Wu5jLZDJnZ2d7e3vFbpMgCAoEAqFQWFJSIhCUpKdnlJQISJKQBwajDfzyJAoURWEYdvXqldmzZysWvmGfFwon8o6fxvLzoToDrxIkRRBsm+76SxdqOY2E6nGfI6TY16fP3l+4lP8mFgAApJ4gBqRMpm3dpevCun1hW5+OHS23bdsqlUpzcnLfv09MTk7+/PlzRsaXtLT09+/fy2S4PC8aDEMgCLHZ7A4d2vfv39/U1NTS0sLKysrc3FxXV1fpKUHl2NjY2NjYREREnDx58tGjxziO4zheWVkpFmfQnUIQxGAwe/fuMXz4sOHDh/fs2VPVUwBDQ8Off/5ZKpXm5OS8e/fuw4cPqalpWVlZ5eVlEolUKpXSOs/IyIDJZHG5XBMTk06dOvXu3bt3b7t27drVNyriOH706LEXL160a9eOJKnKSlGraZm0tDR1dTUmkyl32sZx/M8/92pra/ft2xcAgOLiYj8/PxMTE/kPTVGUQCC4fv36kiXKyVPIZDLNzMwzM7PkuoMkSU9Pz6qqKje3zdUzHISHh6ekfDQ1Na2eUyUx8V1cXGyDvYAgRKsSCIIYDIaxsaINUJIkuVxu+/Z17xr/q9kG5zJlQU/S12wEZLIau9cUQVAynGFipL98MX+yC1J/SvC8qJjEc56ZT0JBAAARpL7HiCJJEIYH7dvTaer3njSPIIjy8nKBQCCTyegZLO8flJ79UzEikejw4SNBQUFDhw61sLBAUbSqSlRYWBgUFBwfHy8/A6WmptarVy8rKystLc2+ffsOGTKEy+XW1yZFUapwqJXJZOXl5WVlZbRUDAZDS0tLQ0OjkcFGKyoqvn79Sr8AIAiampq2TsAdAABycnIqKipqyCmTyTgcTocOHSAIKigoKC4urjGW0CYJMzMzpcgpk8m+fPlSIxggRZEyGa6rqys/L0pRVFZWlkgkaoW0TRRFoShqbGzc4AU2oGXw0rJP0+aIP37+V4oliiIxGaKjzXd10Vswh9m+7jN1FEEIs3PijrtnhYRKBaVwQyMPgWFGA/uPvnoJat0X9b9LZWXl9evXORzu0KFDjI2Nq6uGkpKSnJzcN29irl27lpHxJScnRyaT0WYFbW1tY2MjbW2+iYnJ0KFDe/e2U1dXZzAYtFNGQUGBSCSyt7f/htfVxg9GA1ome//h/JNnILmCoCgKw0A2W9N5pMHyxZwe9XpwVRUVfbjo9cnvdlVBIYSgINzAeEVRFATDY3yv6dvaNP0q/p+Sn59PkqRivz6CIJKTk4ODgwMCHsbHx4tEIvoXp0dmejji8/kaGhpcLlcsFkulEm9vbzs7u1a6hjb+H6BIywij36QvXYOXldFmWkomA1GU072r0ZaNan1s6zvlKBGUpt33f+95WZj1FYTh+jzxakBgWPeli/vv3Nq8y2ijQYRCYWZm5pUrV169iszIyKCDPNChhel9EwyTqqur799/YOXKFd9a2DZ+KOrVMqRYnLZkVfmzcIjJpHCCksk43ax1F87hu7pA9SzDKJLMCHz03tOrICYWgmHF297/6gvH1dq1G3Xlgob5956M+QeAIMjIyMjQ0JC8vLykpKScnFwMwzgcTq9eNrNnzx4/fvy3FrCNH4169z6K/e5UvHwFMRikVMowMdGdN0Nn6mS0npBlFEnmRkS+v+iVEx5BYliDJpja1bstnt+mYloHGIYGDRo4aNBAkiTLy8urqqro+DXa2tqttmvTxv8r6tYy4k+pBR4XKAkGqnENli3SmTWd1bHeU4uC5JT3Fy6lBQTiVVUQijbVdktgmNGA/p2mTWma4G20GAiCtLS06nR+a6MNJVKHliExLO/kGSwnV3PcKIOVy3i968lEQ1GVuflJXlc/374nKiiAGQy46bklKZJE2OyuC+eh3NYOJ95GG220DnVoGSwvHwAA8zPHNJ1G1mfilVYIP/n4JV3xrviSCSII0tyZNonJLCZO6DBKhbGI2mijjW9LXdZfkiQJEkLrXkxhwsrsZy8S3D1KP6ZQFAW1wKuVIkmOvt5Yv2vqKksY1kYbbXxz6tIREFSfO+bXZy8+XPLKDgsHQACC4RZ6iFIkqd6hfWFcQuGb1shBQVEUU13d1HF4K/TVRhttyGnsmeyihLfvL13JDA6RVYqaYX+pt3sYBpobh6mpkDiu3aXTpEdKiOTWRhttNJ6G1zuivPzE8xc/37knKS6BUFSJKgagUxoosTmFkARBEspJtttGG200HkVaRlJS8tHH7+N1P2FmFoQgTfWCaRSqy3NRV1et2FsbbbTxN3VrGVwiSQ949MHzUsmHZAAEVaJf2mijjW8EHVWTzWazWyVhdE0tg0ul+a+jE06dKYxLIDEMUur66P85FEVFRkaWlJSoqakNHjy4kREP2mhlvn79+u7dOxAEbW1tVZGB+3vg0KFDJ0+eMjMzu3jR09LSkv4wIyMjMTERRVE7u971JSZvHv/SMkUJbz9cupoeEEhiMghF/h+qmKysrFevXgkEpRgmZbHYZmZmDg6DlBXujCCILVt+efkyvHPnLgkJ8a0WHkWlVFVVRUREpKWlSSQS+pjCgAEDVBEVsNUIDn6ybNkyCIJ8fX1cXZUf6qioqOjFixeFhYVSqZTFYhkaGg4ePLg1PbDLyyvc3U/n5eVlZ3/187u5bdvfR5Tv33+wYcN6Fot99+6d6mEAW87fWqYsNT356vXUu/clAgHMYDQ7AfZ/l/T09KNHjwUGBhYVFYnFYpIkmUwGm80xNzdfuXLFjBkzlKJrGAwGCEJMJhMAvo2FKC0tbdIkV7FYvGzZss2bWxT2VCwW+/j4eHh4pKWlC4VCmUyGoiiTydTR4Y8ePXrjxo3m5ubKErs1QRCYxWJBEATVE7i62RQWFp44cfLOnTs5OTlisRjHcSaTyWKxTExM5s2bu2zZsuoh71QHh8Pu0qVLVlamurpGp06d5J8jCAwAIIvFUvqFI9Lyig9eVz/53BRmZkEo+v/TBJOYmLh06bKoqGgEgXk83ogRwyEIjouLKykpiY+PX7t2XVRUtLv7KdUF1mw1MAz78uWLSCRqYUI7OjuKh8c5DJOiKNq1a9cOHTp8/vw5NTX169dsD4+zsbFxnp4XmpHg6UclKytrxYqVQUFBAABwudwBA+w1NTUTEt7m5uYmJyf/+uv22Ni4EyeO105xp3RQFD1x4viLF+G6ujpjxoxRdXcAACD+k6eXfU4DAAD+ISbwzUAkEv3xx5/R0dEaGuqbNm2cN28enfu9oqIiKCho165dBQWFly9f7tev36JFqk2n2wrAMEwHoG9hxMZbt26fOeMBAICjo+OuXTutra1ZLJZIJPr69euOHTuCg5+8efNm69at165da7VMA98zJEnu378/KCiIy+UuWrRw9eo1hoYGCIIIhcKoqOhNmzZlZmbevHmzZ8+eW7f+0grydO7cuXPnzq3QEQ1SlpoONToQzA9JdHTMgwcPYBhesGD+r7/+Kt/t5nA48+fP5/F4c+bMxTDp2bNnZ8yYXue6SSqVZmdnV1ZWAgDAZrONjIx4PF7zhCEIIi8vTyAoJUkCQRBDQ0M+n99gLRzH6dCzdOw7XV1dXV3dGtv2dNjdoqIi+k+RqLK8vJzODs5ms5s0V6fjWuM4bmxsfPLkCXmORyaTqa2tffbs2alTp0ZERAQGPkpNTbW1taW/FQqFIpEIBEE+n48gCEVRxcXFWVlZAkGprq6OiYkJn89v0NWgqqoqJyeHbkdbW5tOhwAAAIZhdFYgOvpynXXLyspyc/MwTApBkJqamrGxMaOJlseKigqxWEwH/dLV1W18jOfc3Fw/v5sQBI0YMfzgwYPyflks1rhxYzU01KdOnVZQkH/s2LFFixbq6+vLu6uqqoJhWEtLC0EQHMdzc3Ozs7NxnNDX1zM1Na29Q1RWVp6d/bWoqFBdXcPQ0NDQ0LDOW1peXi4Wi2EY1tbWbtJ4U1RUVFRUhGEYLZWhoWFjqiOQ6qMQf+dUVFTIZDIWi2Vra1f7Jxk/fvyiRQszM7PMzc3FYnENLfP169ebN2+dP3++srISx3EQBGAYYbPZ8+bNnTNnTpOMoJWVlYGBgadPn0lLSyMIgqIoOpbdsGHD1qxZY2PTs871WkVFRXh4+OHDR1JTU3EcpygKhmEYhnv37r169SoHBwf5m/Du3bspU6YSBEEbULy9r9+//4CiKJlMNmnSpJMnTzRe1IKCgsLCQoqi7OzsaqeRNTQ0XLx4sYaGJgiCYrFE/rm7++lTp05yudzHjx9RFLBv3/6goMcYJsNxnMlkMBiMcePG/fzzz2ZmdYcZysvL8/a+fvHiRaFQSJIEAAAQBFtaWrq5bXZ0dHz37t2sWbPKy8t/+WXrhg3ra9RNTHzv4eHx6NEjDJMSxN8pvXV1dZYsWTJlyhT5W62YjIyMefPmffmSSRDEvHlzd+7c2XgtU1lZSSeosrbuWlu1OTg4rFy5IibmDY/Hk0ql8s8PHvzrwoXzHTp0uHbtmkBQum/fvpiYGAzDAABgMBg8Hs/NzW3yZFd6hCgpKTl//vylS5fp5xlFURiGHRwcfv55Q58+fWr0uHfv3itXrrRrZ+rj42PeiLhOOI5HRUW5u59+9eqVTCaj06LDMGxtbbVq1apRo0Ypjkz0nzc0KAMK+CfBTe3vGAyGu7t7ndVCQ0M3b3aLj4+n00rw+ToURRYXF8tksh07dt644XPo0KHRoxtlq8/MzNy6dauvrx89GdHW1mYwGAKBQCKReHl5PXwY+PPPGzZv3lRD0ZSWlq5fv8HX11cqlaIoqq6upqGhSVuv7969GxQUtGXLlh07ttOFMUyWn58PAACdr0skEgmFQgAAMAwrKytryu0C6FyRAABIJHWnhV+4cOHChTVXl0KhMD+/QEND49mz5wcP/vXxYzKLxdbU1ARBsLi4hCAId/fTL16EX7hwvvZbERsbu3btT69fR4IgKF/uURSVm5sTERGxbt3a0aNHFxYWlZeX0TPK6qJ6eXnt3LkrO/srPQBoa2uLxeKKioq8vLy1a9fdunX71KmTDdqPBALB6tVrIiNfEwQ+a9bsX375pRm7ARRF4biszq927dpV+8OKioqCggIeT83b+/rp06cLCwu4XJ6WllZFRUVZWVl+fv7y5cufPAm+cuVKYWHhsmXLAgMDUZShoaFOPzw4jvv5+YWFPfX09Bw7dmz1lsvLK/Lz81ksNkHgDYotFosPHDhw/PiJsrJSBEHV1NQ0NTXLysoqKytzcnLCwp4tWrTw999/V6Cs27QMwOFwIAgiCCIgIGDixIlaWvWmfKlObGzsihUr09LS9PX158+fP3Xq1A4d2gMAkJmZdf/+vYsXLyYnJ69cufLKFa/BgwcrbkogEKxZszYwMJDFYo0dO3bJksU9e/ZEEKSsrCwkJMTT82J8fPzu3buZTMbPP/8sryWRSFatWu3n54cgyPjx4xcvXty/fz8URcvKysLCnrm7u79//37Pnj0URe7cuRMAgO7du0VHR6WlpS1cuEgsFs+bN3fDhg1SqZSiqKZuo+rq6tIZTt68iQ0NDR0xYkRjatFTMxzHN292g2F4+/Ydrq6uJibGAADExye4u7uHhIR8+PDhp5/WP3wYUF2kpKSkWbNmp6WlsdnswYMHz58/v1+/vmw2u7i4ODg4+MIFz9OnT6ekfEJRFADAGl5Ivr5+69dvqKqq6tix0/Lly8aPn8Dna+M4npyc7Ol58e7duy9ehC9fvtzHx8fExKQ+ycvLy1euXBUcHIwgyJQpk48fP6ZZf16gOpEvbSIiXmVnZyvoq8YdQ1FGSUnJoUOHDAwMtm//ddSoUdra2pWVlWFhYcePn0hOTr5167aBgSFBEMHBwdOmTVu2bFnXrl1hGM7IyPDyuuLt7S0QlK5fv6F9+/bdunWr3jIEwRAENWav848//jx48CAIggMGDFy+fNmwYcM4HI5YLI6JeXPp0qXQ0NBz586Xl1dcvOhZn49fm5YBbG1tBw8eHBYW5u/vP3fu3PXrfxo5cqTiKlVVVXv27ElN/aynp3/06JGZM2fKv9LR0bGzs7WxsVm/fkNmZuauXbvu3r2r+KG8cMHz8ePHKIouWLDgyJHD8sknn8+3sLAYMWLksmXLnj17dvToUQcHB/k4f/ny5bt374IguHTp0kOH/pJ732hra5ubmw8YYD9nzty4uNjjx084OTn379+Px+N1796dxWLRCaT09PStrKyad8cYDMaMGdOjoqLo12/p0iWrVq1SkOCpOjKZjMlkHjly/tPrRQAAFHlJREFUuHpCQicnx379+i5fvvzu3Xvx8fHXr19fvXo1/ZVEItm/f396ejoMwytWrNixY7v8ZhoYGHTr1m3ixIkLFix8+PAhl8utseDNysravXt3ZWWlubnZ9evevXv3ln+lr69vb2+vp6fr7n46IiLi1Cn3/fv31SlwVVXVjh077t+/T1GAo6PjiRMn6M2BJmFkZOTk5Hjz5q3o6OgpU6Zs2rRp8uTJjTnvAoKgVCrV0NA4e9Zj+PC/wwnw+fwFCxb06NFjypSpeXl5ly5dIklywYKFx48fk8+wdHV1+/bty+Fwjh07lpGRcfXq1QMHDjRVbAAAnjwJoRN+Dx8+3NPzQnX9aGJi4uTkuGnT5suXL9++fXvwYIeVK1fW2Uib+ynA5/MPHz5kY9OTJMnAwMDp02fY2fVeuXJVUFDQly9fZLI6prgREa+Cg58wGMxFixZWVzFyXF1d16xZw2ZzXr6MeP78hYLeBQLBuXPnKIoaNGjQoUN/1V7fWlpabN++nc/n5+bm+fj40B+WlpZeu+aNYVj37t03bdpY28HPyspqyxY3KytrNTW1V68i5J9XWxW26JjqsmXL1q5diyBIamrq9u077Ox6jxs3/vLly4mJieXl5QoqymSyoUOH1s55qqGhsXXrNhaLhWHY+/cf5J8nJr4PDHxEUZSTk/Pvv/9WW1+bm5u7u7sbGxvXyIgGAMDVq1dTU1OZTOauXb9VVzE0TCbTzc3N3t7ezMyc1pg1CtBK4M8/954/f4EkSReXCefOnW3eTjOKovv37x8xYgRJktHRMYsXL+nVy3bu3HkPHjxITU2tboupAZ3l+qef1slVjBxbW9tNmzaSJIlhmLq6+q+/bqu9iPvlly10ai0fH9+mrotp7t+/JxAIdHR09u79s/YUjMvl7t6929TUlCAIPz+/+hpp0zIAAAA9e/b08/PbssXNyspKLBbHx8d7eJwZN2782LHjFi5cGBz8pIauCQkJkUql+vr6s2bNqq9NJydHPl+boqjXr18r6DouLr68vBwEQRcXl/omnAMG9HdwGESSRETEq9LSUgAAPn78GBMTgyDImDFj6rMxT5gw4f79+48ePZo+fXqDd6CpMJnMPXv2nD9/fujQoTweLzU19eHDgIULF44c6Tht2vQjR47KN7OqQ1EUk8mcONGlzjbbtTMxNzcnSbKgoFB+w6Ojo0tLS1EUnTBhXH2bR927dxszZow8nTONWCyOi4vHcdza2srBYVCdFfX19S9fvvTw4cOzZz1q6HcQBBEEPnfu/IkTJ6RS6ZAhg0+ePGFoaNjgnamPDh06eHld3rNnd8+ePUmSfPfu3bVrVydNmuTsPHrevHl+fn516hqSJLW1tXv3rmmoorGzs9PR0ZFKpcOGDTM2Nq5dgM/nW1l1AUFQLBaLRKKmyvzx48cHD/wBAJg82bW+FF26ujqTJ08GACAtLT06OrrOMm0rpr+xsLDYs2ePm5tbQsLbK1eufv2a9enTp6SkD0lJSQ8e+C9btmzv3j/luwOfPqXQeVRTU1NLSkpqj6IQBBUWFgIAAILgx4/JCvqNjo6uqKigDRYvXryo8arQLVAUVVlZBcNIUVEh/Sx++vSZoigOh9OtW71mSxaL1bGjZTNuRSPh8bizZs2cNMmlqKjY29s7Kio6Ozv7/fv3wcFBz549u3btqqenZ69eNYNGMxiM2h/ScLnczp07JyTEy2QYvUtCUVRgYCAIgmZmHYYOHapAmFGjRnl6elb/pLy8PCUlBQCADh06KDBM1pfmGYbh69dvPHnyRCKRDB8+/MqVKy1RMTSGhoZbtmxZs2ZNSsqnq1evfvr0KS0tLTX1c3p6akDAw8mTXU+ePFnDpYAkKR6PZ2BQt/z0cUeSJIyMjOrb8KIXkhRFKZgx1Udubm5OTg7tsB4ZGSkW12HsR1GUwWDAMFxYWBgXF08nDq9Bm5b5HxAEaWhoDBkyeMiQwSRJxsfHP3r06OrVq+npGceOHeNyOb///jtdsry8AobhkpKSyZOn1BcGjN4uJQi8slLRGFJYWIBhGI/H27x5c52bXHLZKIoSiapojUZP71EU1dFR5qm2ZsBmc0xNTbdu3QoAQEFBwZMnIdeve4eGPk1MfL98+Qp/f399/ZpLjPrsEfLQHCAI0lZJgiAyMzNJktTX16+9ZV4dHR0+h8Ohd81oaA8aAADU1NSbemQMBEGZTHb79h2Koqytrc+e9Wi5iqGhXXV697br3dsOAICkpKSgoOArV658+PDB2/s6DMOenp7/NmBTQP137J9nr7Gx6JqKVCql90/Pnz/v7n6qPlMxPeLKZJhYXFVngTYtUzcQBNnZ2dnZ2Tk7j5ozZ056evqtW7fnz19AOxegKEKSJIvFcnBwUOyVhOP4gAEDFBRgMpm0BnFwcODxeAoeF5IkdXR06FUVPXBRFCWTYc28QhWgr68/Z87siRNd1qxZc+OGT3x8fGDgw9pb2vVBUVQNaxEIQmpqagAAYJgMwzAFTnQ4juM4Xv1thCCIvks4TtC+Kk26FgiCNDU1BIJSgUAQGxtrYVFvpqCWYG1tbW1tPXbsmIULF7158+bBA//ExPc9e/ZQRV/NgD7QRKta2vhSX0mKoiiK6tKlS53ftmkZgKIoBdb+Pn16T506dd++ffn5+R8/JtNaht471NHR8fX1aaEHvaVlRw6Hg2HYn3/+OWCAfSNrGRoaUBQlkUizs7Nb0nvzUHzHeDzezz///PRpWG5uro+Pb+O1TG1gGOrVq1d0dHRmZmZUVJSDg0N9JdPT02usCDgcjomJSWZmpkBQUllZ2aSfiXaJXLNmzcOHgVFRUWvXrkNRdNKkSc2+EMV3rFOnTrNnz46NjcUwLD4+7vvRMjwelyAIqVRK+z00u5026y9w+/adoUOHOTk5P3r0uM4CpqbtaFO/3GjSq5cNRVGlpaVRUXWbuwAAyM/Pj4+Pj4+PV3wusV+/vmpqPJIk/f396ysjFArppjIzM+nJTqdOnbhcrkQijoqKqm/6k5ub6+19/eLFSy9ehCsQoBkkJSVNmTJ12LDhbm5b6izQo0cPLS1NiqIkEkmdBRrPuHFjYRjOzc198iSkvjIEQdy+faeGYUJDQ71Tp44AQH38+FGBLvb3D7h48dL16zfKyytqtGlra3vhwvmOHTsWFxevWbP2/v3mR4x+9OiRk5Pz8OEjzp49V2cBU1NTekqLYXW77X0TOnbsOGDAQByXPXv2rPpqtDoURX348CE+Pj4l5VN97UCEVPr/6F/dPyH1/PmzJ0+ePH0aWuc9io2NBQBAV1dXHspgzJgxJiYmxcXFnp4X6jTdV1ZWbt7s5ujoNGbMmE+fPiv4Ia2trTt16kQQhL+//+fPdZc8f/6Co6PTyJGOAQEB9JBoaWk5atQogsAfPw6KjIyss9aFCxfmzJmzePEiWn4a+Yhap2rCMKy8vLysrKyqqu4FNo2amtrbt2+fPQu7ceNGZmZm7QKPHj3Ky8sHAKCRrs8K6NSpk6WlBQzD169ff/v2bZ1lrl27Fh4eXsMxGoaRoUOHcTjcrKysy5e96qwYHx+/dOnSxYsXHT58mMmsuRyTyWRdu3Y9fvyYkZFRfn7++vXrnzx5UqOMWCym75hi2yqfrxseHh4W9vTJk+A6C8TFxREEgSCIAnN+6/N/7Z1rUFNXHsDPzU1u7k2CaJSCUdFCCUokUJQwPILBnU1I1YYVbDsixQ9tE6rVli0PHwja0qhTq8OO2O3aKSu608YstLpV5GUDBBl8xFUI4CLP2iJLnJpu3iR3P8RJMxAf1WZap+f3KXPuOef+c+bmn3v+r/PMM8/IZGtQlNrY2NTU5PvX0dHRIZNlrFz5h/fff+9+81AXvfBLlqv5LUM6nQG+Yi75fD6XGzk0NPTJJ3/j8/nZ2RsolHs/RbvdfurU6ZqaWgRBYmJiPNtOLpcrl8v37NlTW/tVSMjcwsICDofjmdBoNH788V/VarXVasnN3bhsWdwDpKJSqUrl3lWrVvX09Gzd+nZ5efnzz8d6rtpstvr6+n379t25c2fp0mhPnj6GYRs35jY1NY2Pj8vliqqqz7wdjSQJVCrVkSMfu61L3u52Ov1eVN7g4KDbj+MtjEqlKigodDqdhw8fXrfuvmcKh4aGrl69uqKiYmJioqxs90cffeQdMN3b23vo0CGDwRAUFOT2cT4Jzz333BtvyAsLC4eHh19//Y0PP/wwKSnRo1DMZvOxY9WlpWU0Gm26p+/ll1+qqfnn6dP/Onr0aFjYszk5Od6hgz09vSUluwwGA4sVsHPnzukWYrciTk9PP3TooFyucJduOHnyZFzcTz6y/Pz8mppagiC+/LI2NjYW3IeoqCV8Pl+n0507V79nz3vbt2+nUu+Z81wuV13duePHjzudzsjISD7/t7JdcrN+/frPP/9Cp9Pl5/8ZRVGJROJtHevs7CwoKBwcHGSxWK+88oqnvb6+obKyUiwWKxQKCgWh/vET30k6vx+4XO7u3bvlcrnJZNqyZatGo4mO5rNYzB9//N/Vq7qvvjp19+7dhQsX7ty5w/vfcuvWLTdv9ldV/b2iouLChQtr1qzhcOYiCMVgMDQ3Nzc2Nk5OOpOSkrdv3/7QnLqEBEFpaWlJScnZs2f0en1WVlZkZCSVSrNYTJcuXaqt/dJoNM6ZM6e8/D3vTML09PTS0l1FRcXd3d1r12auW7eOy42g0TCTyXT16lW1Wm00GufPn79//z5vL8/s2ewFCxZ0dXXV1dXl5ORERUWRJODzo91GB51ONzb2fVhYOI8X9WCZ8/PzOzo6Ojs7T5w4MTg4KBaLg4KCnM7JW7e+q6mp0ev1BEFs2bIlPPwXcKUrFHKdTnf8+HGdTpeVlSWTvbhkyRIqlWo2m7Xa9jNnznA4nLw8eWXlkSmbRzqdrlQqb94c6O7ufued/Pr6BpFINGPGjMnJyW+/Hf3iC1Vvby+GYQqFYvXq1Q8QIDMzc2xsrKioeGRkJDs7u7r6mDvGb2RkpLOzc3z8dkZGRlTUg1YsIIClVH6wYUPO7du3lUqlXq8XCAQzZgRYLJaenl6VSmUwGIKDg8vLyx87m99PzJs3b+/evXl5eTdv9ufkvJqRIRMIBATBcDjsw8PDJ078Y2RkhMViFRcXS6VS95CBgYFNmzb19/c3NDRwOJyMDNk94zBErVYvX74cw+gAACqVhuMElUoDANDpuFT6wsWLF6cPMRqNxcXb5s7lAAAoFJTBYDKZLPeowMDA7OwNg4ND3v0dDkdycgoAIDJysbuAgDdVVVU83lIEoSAIguMEk8lyC0Oj0VJTV7S0tEwXwOl0fvZZ1dKl0RSKu8rZT6NwHBeJ0tra2qaPam1tjYrieddDe+mll0mSHB4eDg1diKLUoqLiR1mxGzduvPpq7syZswAACEKh03EMo7u90RER3MOHD9vtdu/+RUXFAAAcJ7q79T4ntFqt7gqYYrHEZDJ5X/rhhx927SoNDg4BAAEAodNxDMMRhAIAiI8XaLVarbYdxwkAQGlp2ZRpu7q6s7LW0ek4AIBGw5hMFkEw3C6nhQsXHThwYIqcR49+iiAUFKWq1WpPo8vlOnDggDu4dtGiRRpNC0mSjY1NbPZsGg2rrq5+lBU7f/68SJRGEAwAAIpScZyg0TD358TEpMbGxin933xzEwBg/vwF165d8znhlStXOJx5AIC3337nfjfdvHkzAIDJZPX393saX3vtdQAAhzOvr6/P03jw4EH3A3/27Nkpk7S0tIrFEvejhWF09xoiCIIglIiIiMrKIw6Hw9O5r68vLCwcQSg4TqhUJ0mShD6me2RmZgoEggsXOq5d+7dW23737t2ZM2eKRCtiY2OFQqHPfMKAgACl8gOZTHb58qWmpqZLly6bzea4uDiJRBIfvzwlZWrBYAqFkpOTk5SU5KmK4k1ubq5QKNRqta2tbe3t2u+++z48PHzlyrTk5OSUlBSfZa4pFMrGjblJSYkdHR3Nzee1Wu34+PjixYtTU1OTk5OEQqHPcPiUlBS1Wq3T6UZHR41Go8vlcr/qDw8P37p1i81my2QvPsqKRUREfPrp0W++0fT09Gg0mqGhISqVyuPxUlOFCQkJ052aaWkiBEEwDJszx3fFHBRF165d++yzYTweb5opN3D37jKJRNLerj116rRerw8JCUlIEIhEohUrRKGhC4aGhgoKCiwWy3Q/FI8XVV19rKGh/vLlK3V15wYGBphMZlxcnFSaHh8fHxMTM6V/TEzMtm3bEATx/goIgmzevJnNZvf13XA6nf39/0lJSdbru+/cMaSlrZTJfEczT0EkEsXExGg0LV1d1zWalomJCRaLlZyctGzZcqEwOSRkakiORCJmMpmzZ88OCvIdFRUcHPLWW28ZDIYHhCyKxWImk4XjuHdyhlQqZbPZs2bNYrPZnsb4+Ph33y0kCHx6KVWhMOXkSVVzc/PFixe//vrM6OhoYGCgQCCQSMQJCQlT3uO4XO7+/fsqKv4ilUqzsjKB/+J5nl5IkrRarZOTLhoNffRoLrvdbjabXS7Xk58+4XQ6zWaz3W6n0+kMBvGIRVgdDofFYrHb7ThOMBjEYxyQoFTu3bFjR0bGn2pq1D93rMPhsNnsCILgOP0Jq/A9FIvFYrFYqFQak8n4ufcym81WqxVFUYJgYE9W3NpkMkmlUq22vaystKSk5OcOt1qtDsckiqIEgT9Fx4SRJGkymWw2O4qiTCaTRvP9mkKSpM1mwzDM/RxCLQMBAACSJFesELW2tqpUqgfYfSEexsZuR0dHMxiM9natzxwiiAcYLwMBAIDr16/r9frExMS0NNGvLcvTQVtb28TEf1etWgVVzEOBdhnIPdavX5+aKnyM4im/T2w2m0KRl5en+LUFeQqAOyYIAA8LgYdM5zFyo363QC0DgUD8C1TGEAjEv0AtA4FA/AvUMhAIxL9ALQOBQPwL1DIQCMS/QC0DgUD8C9QyEAjEv0AtA4FA/AvUMhAIxL9ALQOBQPzL/wEqMin2SY3wDAAAAABJRU5ErkJggg==" alt="Z Square Logo" style="max-width:100%;height:auto;border-radius:8px;">';
+  }
+
+  SHOW_COUNT = parseInt(document.getElementById('adm_showCount').value) || 20;
+  MIN_SEL = parseInt(document.getElementById('adm_minSel').value) || 1;
+  MAX_SEL = parseInt(document.getElementById('adm_maxSel').value) || 5;
+  SHOW_CAT_HEADERS = document.getElementById('adm_showCat').value !== 'No';
+  SHOW_GROUP_HEADERS = document.getElementById('adm_showGroup').value !== 'No';
+  ALLOW_OTHER = document.getElementById('adm_allowOther').value === 'Yes';
+  SHOW_IMAGES = document.getElementById('adm_showImages').value === 'Yes';
+  SUBMIT_ENDPOINT = document.getElementById('adm_endpoint').value.trim();
+
+  buildPoll();
+
+  var flash = document.getElementById('adminFlash');
+  flash.style.display = 'block';
+  setTimeout(function() { flash.style.display = 'none'; }, 2000);
+}
+
+// ── Client password management ──
+function changeClientPassword() {
+  var current = document.getElementById('adm_currentPw').value;
+  var newPw = document.getElementById('adm_newPw').value;
+  var confirm = document.getElementById('adm_confirmPw').value;
+  var errEl = document.getElementById('pwErrMsg');
+  var flashOk = document.getElementById('pwFlash');
+  var flashErr = document.getElementById('pwFlashErr');
+
+  flashOk.style.display = 'none';
+  flashErr.style.display = 'none';
+  errEl.style.display = 'none';
+
+  function showErr(msg) {
+    errEl.textContent = msg;
+    errEl.style.display = 'block';
+    flashErr.style.display = 'block';
+    setTimeout(function() { flashErr.style.display = 'none'; }, 3000);
+  }
+
+  if (CLIENT_PASSWORD && current !== CLIENT_PASSWORD) {
+    showErr('Current password is incorrect.');
+    return;
+  }
+  if (!CLIENT_PASSWORD && current) {
+    showErr('You have no current password set — leave that field blank.');
+    return;
+  }
+  if (!newPw) {
+    showErr('New password cannot be empty.');
+    return;
+  }
+  if (newPw.length < 6) {
+    showErr('Password must be at least 6 characters.');
+    return;
+  }
+  if (newPw !== confirm) {
+    showErr('New password and confirmation do not match.');
+    return;
+  }
+  if (newPw === MASTER_PASSWORD) {
+    showErr('That password is reserved. Choose a different one.');
+    return;
+  }
+
+  CLIENT_PASSWORD = newPw;
+  localStorage.setItem('poll_client_pw', CLIENT_PASSWORD);
+
+  document.getElementById('adm_currentPw').value = '';
+  document.getElementById('adm_newPw').value = '';
+  document.getElementById('adm_confirmPw').value = '';
+
+  flashOk.style.display = 'block';
+  setTimeout(function() { flashOk.style.display = 'none'; }, 2500);
+}
+
+// ── URL-based admin access ──
+if (window.location.hash === '#/admin' || window.location.pathname.endsWith('/admin')) {
+  setTimeout(function() { openAdmin(); }, 300);
+}
+
+buildPoll();
+
+
+function openLightbox(imgUrl, productName) {
+  var lb = document.getElementById('imgLightbox');
+  document.getElementById('lightboxImg').src = imgUrl;
+  document.getElementById('lightboxName').textContent = productName;
+  lb.classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('imgLightbox').classList.remove('open');
+  document.getElementById('lightboxImg').src = '';
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeLightbox();
+});
+
+var flaggedImages = new Set();
+
+function populateImageReview() {
+  var list = document.getElementById('imgReviewList');
+  var html = '';
+  ALL_PRODUCTS.forEach(function(p, idx) {
+    var hasImg = p.img && p.img.length > 0;
+    var isFlagged = flaggedImages.has(p.product);
+    var cls = isFlagged ? 'img-review-item flagged' : (hasImg ? 'img-review-item' : 'img-review-item no-img');
+    html += '<div class="' + cls + '" data-idx="' + idx + '" data-product="' + escHtml(p.product) + '">';
+    if (hasImg) {
+      html += '<div class="img-review-thumb" onclick="toggleFlag(\'' + escHtml(p.product).replace(/'/g, "\\'") + '\')" title="Click to flag for review"><img src="' + escHtml(p.img) + '" onerror="this.parentNode.innerHTML=\'&#10060;\'"></div>';
+    } else {
+      html += '<div class="img-review-thumb" title="No image">&#128247;</div>';
+    }
+    html += '<span class="img-review-name">' + escHtml(p.product) + '</span>';
+    if (isFlagged) {
+      html += '<span class="img-review-status flag">Flagged</span>';
+    } else if (hasImg) {
+      html += '<span class="img-review-status ok">OK</span>';
+    } else {
+      html += '<span class="img-review-status missing">Missing</span>';
+    }
+    html += '</div>';
+  });
+  list.innerHTML = html;
+  filterImageReview();
+}
+
+function toggleFlag(productName) {
+  if (flaggedImages.has(productName)) {
+    flaggedImages.delete(productName);
+  } else {
+    flaggedImages.add(productName);
+  }
+  populateImageReview();
+}
+
+function filterImageReview() {
+  var filter = document.getElementById('adm_imgFilter').value;
+  var items = document.querySelectorAll('.img-review-item');
+  items.forEach(function(item) {
+    var name = item.getAttribute('data-product');
+    var idx = parseInt(item.getAttribute('data-idx'));
+    var p = ALL_PRODUCTS[idx];
+    var hasImg = p && p.img && p.img.length > 0;
+    var isFlagged = flaggedImages.has(name);
+    var show = true;
+    if (filter === 'has_img') show = hasImg;
+    else if (filter === 'no_img') show = !hasImg;
+    else if (filter === 'flagged') show = isFlagged;
+    item.style.display = show ? '' : 'none';
+  });
+}
+</script>
+
+</body>
+</html>
